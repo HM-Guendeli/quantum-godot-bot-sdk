@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://c1sfuflqgfjlr"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_toqh0"]
+
+[resource]
+script = ExtResource("1_toqh0")
+AssetType = "Quantum.PickupCollectible"
+Guid = 4075610434018776350
+CircuitId = "3bef7ffd-db33-487c-acaf-f894c4310eb1"
+Label = "PickupCollectible"
+Id = 8
+Services = PackedInt64Array()
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

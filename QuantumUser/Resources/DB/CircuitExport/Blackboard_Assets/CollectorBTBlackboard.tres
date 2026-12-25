@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://dkm2vih5a43yk"]
 
-[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_t3go5"]
 
 [resource]
-script = ExtResource("1_asset")
+script = ExtResource("1_t3go5")
 AssetType = "Quantum.AIBlackboard"
 Guid = 393037188067402475
 Entries/count = 1
 Entries/0/Type = 6
 Entries/0/Key/Key = "IntruderRef"
 InitializerRef = 512254369191413826
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

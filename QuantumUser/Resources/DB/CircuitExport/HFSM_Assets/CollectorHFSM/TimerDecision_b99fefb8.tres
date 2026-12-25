@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://d3g5kguymkkhc"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_2v10j"]
+
+[resource]
+script = ExtResource("1_2v10j")
+AssetType = "Quantum.TimerDecision"
+Guid = 1057811516604919294
+CircuitId = "b99fefb8-4345-4c9b-babe-2451ad3e428c"
+Label = ""
+TimeToTrueState/Source = 2
+TimeToTrueState/Key = "RestDuration"
+TimeToTrueState/DefaultValue = 131072
+TimeToTrueState/FunctionRef = 0
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

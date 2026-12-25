@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.Consideration"
+Guid = 4465251716385558844
+CircuitId = "33811868-ca12-4bc8-a2bc-0dbf00c9cce7"
+Label = "Consider Scanning"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array()
+OnEnterActionsRefs = PackedInt64Array(3732884048606900580)
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 1
+ResponseCurvePacks/0/ResponseCurveRef = 653458872818447441
+BaseScore = 65536
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 13107
+CooldownCancelsMomentum = true
+Depth = 1

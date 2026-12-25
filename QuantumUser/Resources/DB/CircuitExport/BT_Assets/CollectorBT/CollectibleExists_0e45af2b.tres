@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://dthc5o0dbgqc6"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_jeypo"]
+
+[resource]
+script = ExtResource("1_jeypo")
+AssetType = "Quantum.CollectibleExists"
+Guid = 2247443618666522514
+CircuitId = "0e45af2b-4c19-40f5-b449-0a005df1ff3d"
+Label = "CollectibleExists"
+Id = 9
+Child = 4075610434018776350
+AbortType = 0
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

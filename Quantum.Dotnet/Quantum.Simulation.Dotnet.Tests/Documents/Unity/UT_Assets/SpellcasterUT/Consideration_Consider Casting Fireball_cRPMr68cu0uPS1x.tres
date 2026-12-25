@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.Consideration"
+Guid = 2458069407519601619
+CircuitId = "8299a952-4bec-41ab-844a-5e3f46481d56"
+Label = "Consider Casting Fireball"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array()
+OnEnterActionsRefs = PackedInt64Array(1289099262939652148)
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 2
+ResponseCurvePacks/0/ResponseCurveRef = 1400985332340769414
+ResponseCurvePacks/1/ResponseCurveRef = 2288440957221019343
+BaseScore = 0
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 0
+CooldownCancelsMomentum = true
+Depth = 2

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://cyjbsqhckltws"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_3e01t"]
+
+[resource]
+script = ExtResource("1_3e01t")
+AssetType = "Quantum.FindCollectible"
+Guid = 3648985128458284785
+CircuitId = "c5f122eb-b3bc-4db0-a6fb-ce0dabe31d98"
+Label = "FindCollectible"
+Id = 6
+Services = PackedInt64Array()
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

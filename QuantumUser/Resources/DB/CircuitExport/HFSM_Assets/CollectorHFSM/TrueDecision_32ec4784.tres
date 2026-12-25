@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://b2rkhp0p7lhu2"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_mmuhc"]
+
+[resource]
+script = ExtResource("1_mmuhc")
+AssetType = "Quantum.TrueDecision"
+Guid = 3353617060378056372
+CircuitId = "32ec4784-c5bb-41e2-814b-6b46e3528bad"
+Label = ""
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

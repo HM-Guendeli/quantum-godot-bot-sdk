@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://v1r63two1aqv"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_j34q7"]
+
+[resource]
+script = ExtResource("1_j34q7")
+AssetType = "Quantum.IncreaseBlackboardInt"
+Guid = 143487255674046810
+CircuitId = "124c2be1-d70f-4876-a391-8e655de63fc1"
+Label = ""
+Key/Key = "TokensReturned"
+IncrementAmount/Source = 1
+IncrementAmount/Key = ""
+IncrementAmount/DefaultValue = 1
+IncrementAmount/FunctionRef = 0
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

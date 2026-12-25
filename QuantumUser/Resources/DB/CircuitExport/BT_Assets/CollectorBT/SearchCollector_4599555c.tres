@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://itq74306pw43"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_1r5yx"]
+
+[resource]
+script = ExtResource("1_1r5yx")
+AssetType = "Quantum.SearchCollector"
+Guid = 3754024547664559975
+CircuitId = "4599555c-44b6-4d00-83ac-53bc58a60984"
+Label = "SearchCollector"
+IntervalInSec = 32768
+RunOnEnter = false
+Id = 0
+CollectorBlackboardRef/Key = "IntruderRef"
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

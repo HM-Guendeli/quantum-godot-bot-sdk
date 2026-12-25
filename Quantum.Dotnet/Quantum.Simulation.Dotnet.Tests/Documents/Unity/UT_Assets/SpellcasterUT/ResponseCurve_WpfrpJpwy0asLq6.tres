@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.ResponseCurve"
+Guid = 3814637174399703664
+CircuitId = "6ca78019-7a7f-4482-a43a-dc4f585cb094"
+Input/Source = 4
+Input/Key = ""
+Input/DefaultValue = 0
+Input/FunctionRef = 802945859454127810
+Curve/Samples = PackedInt64Array(0, 0, 0, 0, 0, 0, 0, 64000, 61440, 58880, 56320, 53760, 51200, 48640, 46080, 43520, 40960, 38400, 35840, 33280, 30720, 28160, 25600, 23040, 20480, 17920, 15360, 12800, 10240, 7680, 5120, 2560, 0)
+Curve/PreWrapMode = 8
+Curve/PostWrapMode = 8
+Curve/StartTime = 0
+Curve/EndTime = 327680
+Curve/Resolution = 32
+Curve/OriginalPreWrapMode = 0
+Curve/OriginalPostWrapMode = 0
+Curve/Keys/count = 3
+Curve/Keys/0/Time = 0
+Curve/Keys/0/Value = 0
+Curve/Keys/0/InTangent = -16384
+Curve/Keys/0/OutTangent = 1
+Curve/Keys/0/TangentMode = 0
+Curve/Keys/0/TangentModeLeft = 0
+Curve/Keys/0/TangentModeRight = 0
+Curve/Keys/0/WeightedMode = 0
+Curve/Keys/1/Time = 65536
+Curve/Keys/1/Value = 65536
+Curve/Keys/1/InTangent = 65536
+Curve/Keys/1/OutTangent = -16384
+Curve/Keys/1/TangentMode = 0
+Curve/Keys/1/TangentModeLeft = 0
+Curve/Keys/1/TangentModeRight = 0
+Curve/Keys/1/WeightedMode = 0
+Curve/Keys/2/Time = 327680
+Curve/Keys/2/Value = 0
+Curve/Keys/2/InTangent = -16384
+Curve/Keys/2/OutTangent = 65536
+Curve/Keys/2/TangentMode = 0
+Curve/Keys/2/TangentModeLeft = 0
+Curve/Keys/2/TangentModeRight = 0
+Curve/Keys/2/WeightedMode = 0
+Clamp01 = true
+MultiplyFactor = 65536

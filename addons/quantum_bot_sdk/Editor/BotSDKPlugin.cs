@@ -1,0 +1,122 @@
+#if TOOLS
+namespace Quantum.BotSDK.Editor {
+  using System.Collections.Generic;
+  using System.Linq;
+  using Godot;
+
+  /// <summary>
+  /// The editor plugin of the Bot SDK. <c>Project &gt; Tools</c> imports documents of the Unity Bot SDK and compiles
+  /// documents. For scripts and CI, a headless editor does the same and quits, with exit code 1 after an error:
+  /// <c>godot --headless --editor --path &lt;game&gt; -- [--bot-import=&lt;file.xml&gt; ...] [--bot-folder=res://...]
+  /// [--bot-compile]</c>.
+  /// </summary>
+  [Tool]
+  public partial class BotSDKPlugin : EditorPlugin {
+    const string ImportItem = "Bot SDK: Import Unity Document...";
+    const string CompileItem = "Bot SDK: Compile All Documents";
+    const string ImportArgument = "--bot-import=";
+    const string FolderArgument = "--bot-folder=";
+    const string CompileArgument = "--bot-compile";
+    const string DefaultFolder = "res://QuantumUser/BotDocuments";
+
+    /// <summary>Frames in a row without a scan before the command line runs or quits.</summary>
+    const int IdleFrames = 10;
+
+    EditorFileDialog _files;
+    List<string> _arguments;
+    int _idleFrames;
+    int _exitCode = -1;
+
+    public override void _EnterTree() {
+      if (!ProjectSettings.HasSetting(BotDocumentFiles.OutputFolderSetting)) {
+        ProjectSettings.SetSetting(BotDocumentFiles.OutputFolderSetting, BotDocumentFiles.DefaultOutputFolder);
+      }
+      ProjectSettings.SetInitialValue(BotDocumentFiles.OutputFolderSetting, BotDocumentFiles.DefaultOutputFolder);
+      ProjectSettings.AddPropertyInfo(new Godot.Collections.Dictionary {
+        { "name", BotDocumentFiles.OutputFolderSetting },
+        { "type", (int)Variant.Type.String },
+        { "hint", (int)PropertyHint.Dir },
+      });
+      ProjectSettings.SetAsBasic(BotDocumentFiles.OutputFolderSetting, true);
+
+      AddToolMenuItem(ImportItem, Callable.From(PickDocuments));
+      AddToolMenuItem(CompileItem, Callable.From(CompileAll));
+
+      _arguments = OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--bot-", System.StringComparison.Ordinal)).ToList();
+      SetProcess(_arguments.Count > 0);
+    }
+
+    public override void _ExitTree() {
+      RemoveToolMenuItem(ImportItem);
+      RemoveToolMenuItem(CompileItem);
+      _files?.QueueFree();
+      _files = null;
+    }
+
+    public override void _Process(double delta) {
+      _idleFrames = EditorInterface.Singleton.GetResourceFilesystem().IsScanning() ? 0 : _idleFrames + 1;
+      if (_idleFrames < IdleFrames) {
+        return;
+      }
+      _idleFrames = 0;
+      if (_exitCode < 0) {
+        _exitCode = RunCommandLine() ? 0 : 1;
+      } else {
+        SetProcess(false);
+        GD.Print($"Bot SDK: command line {(_exitCode == 0 ? "passed" : "failed")}; exit code {_exitCode}.");
+        GetTree().Quit(_exitCode);
+      }
+    }
+
+    bool RunCommandLine() {
+      var passed = true;
+      foreach (var unknown in _arguments.Where(a => a != CompileArgument && !a.StartsWith(ImportArgument) && !a.StartsWith(FolderArgument))) {
+        GD.PushError($"Bot SDK: unknown argument '{unknown}'.");
+        passed = false;
+      }
+      var folder = _arguments.LastOrDefault(a => a.StartsWith(FolderArgument))?[FolderArgument.Length..] ?? DefaultFolder;
+      foreach (var file in _arguments.Where(a => a.StartsWith(ImportArgument))) {
+        passed &= BotDocumentFiles.Import(file[ImportArgument.Length..], folder) != null;
+      }
+      if (_arguments.Contains(CompileArgument)) {
+        passed &= Compile(BotDocumentFiles.List());
+      }
+      EditorInterface.Singleton.GetResourceFilesystem().Scan();
+      return passed;
+    }
+
+    void PickDocuments() {
+      if (_files == null) {
+        _files = new EditorFileDialog {
+          Access = FileDialog.AccessEnum.Filesystem,
+          FileMode = FileDialog.FileModeEnum.OpenFiles,
+          Title = "Import Bot SDK documents of a Unity project",
+        };
+        _files.AddFilter("*.xml", "Bot SDK documents");
+        _files.FilesSelected += ImportFiles;
+        EditorInterface.Singleton.GetBaseControl().AddChild(_files);
+      }
+      _files.PopupFileDialog();
+    }
+
+    /// <summary>Imports the files into the folder that is open in the FileSystem dock.</summary>
+    void ImportFiles(string[] files) {
+      var folder = EditorInterface.Singleton.GetCurrentDirectory();
+      var imported = files.Select(f => BotDocumentFiles.Import(f, folder)).Where(f => f != null).ToList();
+      Compile(imported);
+      EditorInterface.Singleton.GetResourceFilesystem().Scan();
+    }
+
+    void CompileAll() {
+      Compile(BotDocumentFiles.List());
+      EditorInterface.Singleton.GetResourceFilesystem().Scan();
+    }
+
+    static bool Compile(List<string> documents) {
+      var failed = documents.Count(d => !BotDocumentFiles.Compile(d));
+      GD.Print($"Bot SDK: {documents.Count} documents compiled, {failed} with errors.");
+      return failed == 0;
+    }
+  }
+}
+#endif

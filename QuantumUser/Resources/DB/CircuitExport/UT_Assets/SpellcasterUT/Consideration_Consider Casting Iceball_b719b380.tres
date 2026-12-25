@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://dm5bkb5810oqc"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_dfu62"]
+
+[resource]
+script = ExtResource("1_dfu62")
+AssetType = "Quantum.Consideration"
+Guid = 2328483358942996733
+CircuitId = "b719b380-12cd-45b7-bf15-dd449ac65c8f"
+Label = "Consider Casting Iceball"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array()
+OnEnterActionsRefs = PackedInt64Array(1227400211265817307)
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 3
+ResponseCurvePacks/0/ResponseCurveRef = 2797896102076232512
+ResponseCurvePacks/1/ResponseCurveRef = 3221356841169342835
+ResponseCurvePacks/2/ResponseCurveRef = 844851905326342434
+BaseScore = 0
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 0
+CooldownCancelsMomentum = true
+Depth = 2
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://kltgvcs2foq6"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_fbh3d"]
+
+[resource]
+script = ExtResource("1_fbh3d")
+AssetType = "Quantum.WaitLeaf"
+Guid = 789700903622158390
+CircuitId = "4e52922e-3be6-4089-8f11-c435191758e5"
+Label = "WaitLeaf"
+Id = 7
+Services = PackedInt64Array()
+Duration = 131072
+EndTimeIndex/_index = 4
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

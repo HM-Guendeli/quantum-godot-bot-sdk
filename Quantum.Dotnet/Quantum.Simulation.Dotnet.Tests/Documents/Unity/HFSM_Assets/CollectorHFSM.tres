@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.HFSMRoot"
+Guid = 455499016088207535
+CircuitId = ""
+Label = ""
+StatesLinks = PackedInt64Array(2789299338230217685, 2316408116370857058, 3564822171973266973, 1515750387827874222, 2080849756953184934)
+EventsNames = PackedStringArray()

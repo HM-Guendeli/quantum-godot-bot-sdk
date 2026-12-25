@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://dfeqjab1bqaxd"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_6rjfw"]
+
+[resource]
+script = ExtResource("1_6rjfw")
+AssetType = "Quantum.ChooseCollectibleAction"
+Guid = 2261058203229901954
+CircuitId = "5510282a-bd22-4cbb-9dd0-f011eb4f934e"
+Label = ""
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

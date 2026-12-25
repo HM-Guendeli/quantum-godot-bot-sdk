@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://75716mn16e62"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_10rkr"]
+
+[resource]
+script = ExtResource("1_10rkr")
+AssetType = "Quantum.Consideration"
+Guid = 73412849361079609
+CircuitId = "f624b333-08b6-443f-b6c1-7c81e7bef290"
+Label = "There is No Useful Spell"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array()
+OnEnterActionsRefs = PackedInt64Array()
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 1
+ResponseCurvePacks/0/ResponseCurveRef = 4366085856444500221
+BaseScore = 1310
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 0
+CooldownCancelsMomentum = true
+Depth = 2
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

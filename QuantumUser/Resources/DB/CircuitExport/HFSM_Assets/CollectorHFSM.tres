@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://ma2ak5u1v6f"]
 
-[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_helcx"]
 
 [resource]
-script = ExtResource("1_asset")
+script = ExtResource("1_helcx")
 AssetType = "Quantum.HFSMRoot"
 Guid = 455499016088207535
 CircuitId = ""
 Label = ""
 StatesLinks = PackedInt64Array(2789299338230217685, 2316408116370857058, 3564822171973266973, 1515750387827874222, 2080849756953184934)
 EventsNames = PackedStringArray()
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

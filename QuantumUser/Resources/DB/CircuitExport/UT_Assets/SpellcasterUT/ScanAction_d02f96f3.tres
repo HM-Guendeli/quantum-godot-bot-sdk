@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://whasrom0pwy3"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_1o3r4"]
+
+[resource]
+script = ExtResource("1_1o3r4")
+AssetType = "Quantum.ScanAction"
+Guid = 3732884048606900580
+CircuitId = "d02f96f3-2886-4430-8078-ab5729aaa4ea"
+Label = ""
+TargetEntity/Key = "TargetEntity"
+AgglomerationCount/Key = "AgglomerationCount"
+HealthsSum/Key = "HealthsSum"
+DistanceToCastle/Key = "DistanceToCastle"
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

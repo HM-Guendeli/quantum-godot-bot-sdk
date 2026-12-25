@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://cn0new1ogmay4"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_aarhi"]
+
+[resource]
+script = ExtResource("1_aarhi")
+AssetType = "Quantum.HFSMState"
+Guid = 3564822171973266973
+CircuitId = "1dde9390-9d6a-4ee8-b313-50917599963d"
+Label = "CheckLimitReached"
+Index = 2
+OnUpdateLinks = PackedInt64Array()
+OnEnterLinks = PackedInt64Array()
+OnExitLinks = PackedInt64Array()
+Transitions/count = 2
+Transitions/0/Id = "3ae9c590-8e29-4077-abe4-c6902b6ee65f"
+Transitions/0/EventKey = 0
+Transitions/0/DecisionLink = 3403932942530357645
+Transitions/0/StateLink = 2789299338230217685
+Transitions/0/TransitionSetLink = 0
+Transitions/1/Id = "294e63a9-b521-4b20-accf-2aafb2fbc700"
+Transitions/1/EventKey = 0
+Transitions/1/DecisionLink = 3694427077321308874
+Transitions/1/StateLink = 2080849756953184934
+Transitions/1/TransitionSetLink = 0
+ChildrenLinks = PackedInt64Array()
+ParentLink = 0
+Level = 0
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

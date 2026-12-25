@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://cydbhqu6imme1"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_sfrf0"]
+
+[resource]
+script = ExtResource("1_sfrf0")
+AssetType = "Quantum.HFSMNotDecision"
+Guid = 764066950979653122
+CircuitId = "acb5e6da-319c-4049-b35f-8064a24f0eed"
+Label = ""
+Decisions = PackedInt64Array(3675425282682514689)
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

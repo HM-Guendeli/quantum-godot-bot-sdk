@@ -1,8 +1,8 @@
 # unity2godot
 
-Converts the compiled Collectors AI of Photon's Unity Bot SDK sample, and its `SystemsConfig`, to `.tres` files with the
-same GUIDs. It is a stopgap until the visual editor compiles the documents itself, and the source of the reference data for
-that compiler.
+Converts the AI assets that Unity's editor compiled in Photon's Bot SDK sample to `.tres` files with the same GUIDs. The tests
+compare the output of our document compiler with them (`Quantum.Dotnet/Quantum.Simulation.Dotnet.Tests/Documents/Unity`). It
+also converts the `SystemsConfig` of the Collectors sample, which goes to `Collectors/Assets`.
 
 ```
 dotnet run -- <Unity sample>/Assets [<Godot project folder>]

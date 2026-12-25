@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://5spxuf646a0d"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_rqosw"]
+
+[resource]
+script = ExtResource("1_rqosw")
+AssetType = "Quantum.Consideration"
+Guid = 4569741635565333709
+CircuitId = "79fa35a6-862d-43c5-8798-8c6edd115667"
+Label = "Consider Casting Lightningball"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array()
+OnEnterActionsRefs = PackedInt64Array(4279305078259252948)
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 2
+ResponseCurvePacks/0/ResponseCurveRef = 3607420537153856705
+ResponseCurvePacks/1/ResponseCurveRef = 3814637174399703664
+BaseScore = 0
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 0
+CooldownCancelsMomentum = true
+Depth = 2
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

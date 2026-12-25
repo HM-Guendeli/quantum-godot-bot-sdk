@@ -30,7 +30,7 @@ project/assembly_name="Quantum Godot Bot SDK"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/quantum/plugin.cfg")
+enabled=PackedStringArray("res://addons/quantum/plugin.cfg", "res://addons/quantum_bot_sdk/plugin.cfg")
 
 [gui]
 

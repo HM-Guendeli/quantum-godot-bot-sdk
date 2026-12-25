@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://4g50d6lymnjg"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_gkieb"]
+
+[resource]
+script = ExtResource("1_gkieb")
+AssetType = "Quantum.StopMovingAction"
+Guid = 986022033144056021
+CircuitId = "7cb9c8f6-dee5-4c95-84c5-42f5fad04c2d"
+Label = ""
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

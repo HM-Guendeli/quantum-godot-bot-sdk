@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.InputSkillCooldown"
+Guid = 3974495153006748170
+CircuitId = "f7f637cc-2404-417c-ba86-17bd750e8766"
+SpellType = 4

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.UseSpellAction"
+Guid = 4279305078259252948
+CircuitId = "ca5ced8e-6052-411b-85b3-4d1f36528011"
+Label = ""
+Spell = 1392872171525075207
+TargetEntity/Key = "TargetEntity"

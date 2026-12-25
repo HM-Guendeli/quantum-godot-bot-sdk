@@ -146,7 +146,9 @@ sealed class PropertyWriter {
       return Quote(TypeName(node as string ?? throw Error(path, "expected text"), path));
     }
     if (type == typeof(FP)) {
-      return Integer(typeof(long), (node as YamlMap)?.Text("RawValue"), path);
+      // A plain number: the field was an int in the Bot SDK that wrote the file (UTMomentumData.Value before 3.10).
+      return node is string whole ? (long.Parse(whole, CultureInfo.InvariantCulture) << 16).ToString(CultureInfo.InvariantCulture)
+        : Integer(typeof(long), (node as YamlMap)?.Text("RawValue"), path);
     }
     if (type == typeof(AssetGuid)) {
       return Integer(typeof(long), (node as YamlMap)?.Text("Value"), path);

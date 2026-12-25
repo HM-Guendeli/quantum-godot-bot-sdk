@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://d38upaqc8wcgt"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_kpmq2"]
+
+[resource]
+script = ExtResource("1_kpmq2")
+AssetType = "Quantum.InputDistanceToCastle"
+Guid = 4230034861965747097
+CircuitId = "46b4dbad-eb4d-4a3c-94c9-847654647249"
+DistanceToCastle/Key = "DistanceToCastle"
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

@@ -18,15 +18,15 @@ if (!File.Exists(Path.Combine(project, "project.godot"))) {
 Frame.InitStatic();
 const string Database = "QuantumUser/Resources/DB";
 const string Compiled = Database + "/CircuitExport";
-const string Output = "QuantumUser/Resources/DB";
+const string Output = "Quantum.Dotnet/Quantum.Simulation.Dotnet.Tests/Documents/Unity";
 var unity = Path.GetFullPath(args[0]);
 var scripts = new UnityScripts(unity);
 var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 var guids = new Dictionary<string, string>();
 var errors = 0;
 
-foreach (var file in Directory.EnumerateFiles(Path.Combine(unity, Compiled), "Collector*.asset", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)) {
-  ConvertFile(file, Path.Combine(Output, "CircuitExport", Path.GetFileName(Path.GetDirectoryName(file))!));
+foreach (var file in Directory.EnumerateFiles(Path.Combine(unity, Compiled), "*.asset", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)) {
+  ConvertFile(file, Path.Combine(Output, Path.GetFileName(Path.GetDirectoryName(file))!));
 }
 ConvertFile(Path.Combine(unity, Database, "1 - Collectors Sample/SystemsConfig_CollectorsSample.asset"), "Collectors/Assets");
 Console.WriteLine($"{written.Count} assets written, {errors} errors");

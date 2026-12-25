@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://2r8sogtybr4w"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_rbfyv"]
+
+[resource]
+script = ExtResource("1_rbfyv")
+AssetType = "Quantum.CheckBlackboardInt"
+Guid = 3403932942530357645
+CircuitId = "e3bbf99c-95ca-42c3-b777-052c73508b47"
+Label = ""
+Key/Key = "TokensReturned"
+Comparison = 1
+DesiredValue/Source = 1
+DesiredValue/Key = ""
+DesiredValue/DefaultValue = 3
+DesiredValue/FunctionRef = 0
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

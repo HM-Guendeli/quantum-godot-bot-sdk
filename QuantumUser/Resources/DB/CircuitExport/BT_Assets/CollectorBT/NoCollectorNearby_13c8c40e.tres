@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://b7hh3ktj0qpdj"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_kgcu3"]
+
+[resource]
+script = ExtResource("1_kgcu3")
+AssetType = "Quantum.NoCollectorNearby"
+Guid = 4284344712079818529
+CircuitId = "13c8c40e-d08c-4a66-ab44-36e2f18acdbc"
+Label = "NoCollectorNearby"
+Id = 4
+Child = 3673180642016512713
+AbortType = 1
+CollectorBlackboardRef/Key = "IntruderRef"
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

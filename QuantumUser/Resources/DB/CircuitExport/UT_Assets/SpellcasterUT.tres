@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://bjbu7cv8icjut"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_hfhp8"]
+
+[resource]
+script = ExtResource("1_hfhp8")
+AssetType = "Quantum.UTRoot"
+Guid = 391413144326974723
+CircuitId = ""
+ConsiderationsRefs = PackedInt64Array(3042241997260980115, 3518843807928331760, 722417579897522774, 4465251716385558844)
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

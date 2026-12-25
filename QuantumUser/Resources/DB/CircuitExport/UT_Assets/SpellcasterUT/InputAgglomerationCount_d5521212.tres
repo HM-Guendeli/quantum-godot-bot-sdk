@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://cdv2pa1oe16xi"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_q8lsb"]
+
+[resource]
+script = ExtResource("1_q8lsb")
+AssetType = "Quantum.InputAgglomerationCount"
+Guid = 3385127776490212156
+CircuitId = "d5521212-9268-4fde-b2e3-13d21ce83866"
+AgglomerationCount/Key = "AgglomerationCount"
+metadata/bot_document = "42301b8a-4132-42ff-bbf2-f7775be2a41d"

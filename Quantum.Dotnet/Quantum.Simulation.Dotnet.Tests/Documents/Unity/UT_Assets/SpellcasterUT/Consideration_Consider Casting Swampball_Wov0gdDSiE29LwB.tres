@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.Consideration"
+Guid = 655663900069286267
+CircuitId = "c94f7667-0526-417e-84ba-3189f2bc1f55"
+Label = "Consider Casting Swampball"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array()
+OnEnterActionsRefs = PackedInt64Array(4116828306849367525)
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 3
+ResponseCurvePacks/0/ResponseCurveRef = 2795143310810241638
+ResponseCurvePacks/1/ResponseCurveRef = 3264773142145895087
+ResponseCurvePacks/2/ResponseCurveRef = 1576390761375340569
+BaseScore = 0
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 0
+CooldownCancelsMomentum = true
+Depth = 2

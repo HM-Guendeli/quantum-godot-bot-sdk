@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://cbv5bdxtdjkva"]
 
-[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_qshvw"]
 
 [resource]
-script = ExtResource("1_asset")
+script = ExtResource("1_qshvw")
 AssetType = "Quantum.BTRoot"
 Guid = 375930165123494978
 CircuitId = ""
@@ -13,3 +13,4 @@ Child = 3865166861502910819
 AbortType = 0
 NodesAmount = 11
 NodeDataAmount = 4
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

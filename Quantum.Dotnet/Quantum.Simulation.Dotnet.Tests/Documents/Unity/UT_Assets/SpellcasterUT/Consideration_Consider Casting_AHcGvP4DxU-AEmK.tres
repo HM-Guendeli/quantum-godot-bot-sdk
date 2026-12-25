@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.Consideration"
+Guid = 722417579897522774
+CircuitId = "8ecd54b6-0950-47f5-b028-88ce3b7e450f"
+Label = "Consider Casting"
+RankRef = 0
+CommitmentRef = 0
+NextConsiderationsRefs = PackedInt64Array(655663900069286267, 2328483358942996733, 4569741635565333709, 2458069407519601619, 73412849361079609)
+OnEnterActionsRefs = PackedInt64Array()
+OnUpdateActionsRefs = PackedInt64Array()
+OnExitActionsRefs = PackedInt64Array()
+ResponseCurvePacks/count = 1
+ResponseCurvePacks/0/ResponseCurveRef = 3008392653931917024
+BaseScore = 0
+MomentumData/Value = 0
+MomentumData/DecayAmount = 0
+UseNestedMomentum = false
+Cooldown = 65536
+CooldownCancelsMomentum = true
+Depth = 1

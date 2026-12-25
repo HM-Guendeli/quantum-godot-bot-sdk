@@ -16,10 +16,14 @@
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
+    <!-- the Bot SDK's document compiler is editor code -->
+    <DefineConstants>$(DefineConstants);TOOLS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="../../addons/quantum/Sdk/Tests/**/*.cs" />
+    <Compile Include="../../addons/quantum_bot_sdk/Editor/Documents/BotDocument.cs;../../addons/quantum_bot_sdk/Editor/Documents/BotNode.cs" LinkBase="BotSDKEditor" />
+    <Compile Include="../../addons/quantum_bot_sdk/Editor/Compiler/**/*.cs;../../addons/quantum_bot_sdk/Editor/Import/**/*.cs" LinkBase="BotSDKEditor" />
   </ItemGroup>
 
   <!-- NUnit 4.3.2 and NUnitLite, vendored once in the addon -->

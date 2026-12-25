@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://bpvccvcfn7yd7"]
 
-[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_l2cok"]
 
 [resource]
-script = ExtResource("1_asset")
+script = ExtResource("1_l2cok")
 AssetType = "Quantum.AIConfig"
 Guid = 431130948603285923
 DefaultConfig = 431130948603285923
@@ -21,3 +21,4 @@ KeyValuePairs/0/Value/FPVector3/Y = 0
 KeyValuePairs/0/Value/FPVector3/Z = 0
 KeyValuePairs/0/Value/String = ""
 KeyValuePairs/0/Value/AssetRef = 0
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"

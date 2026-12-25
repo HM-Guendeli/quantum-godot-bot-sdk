@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.InputCastleHealth"
+Guid = 2447836648500160045
+CircuitId = "5237a538-f4e1-4633-9312-3fcb8a72fc7a"

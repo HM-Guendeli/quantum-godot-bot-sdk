@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://bke66fx8mxk1v"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_oa4hd"]
+
+[resource]
+script = ExtResource("1_oa4hd")
+AssetType = "Quantum.DeliverCollectible"
+Guid = 3524743594465211020
+CircuitId = "c88139d3-edc3-4227-97ca-4cf29d4384bc"
+Label = "DeliverCollectible"
+Id = 5
+Services = PackedInt64Array()
+metadata/bot_document = "ef21cf5c-7eb6-468a-9f8b-91d0ed59450c"

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://dflpgjn384lfn"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_5or58"]
+
+[resource]
+script = ExtResource("1_5or58")
+AssetType = "Quantum.HFSMState"
+Guid = 1515750387827874222
+CircuitId = "2a7ca779-7d29-4257-8204-6be65583687b"
+Label = "SeekPickup"
+Index = 3
+OnUpdateLinks = PackedInt64Array(334384477316360121)
+OnEnterLinks = PackedInt64Array()
+OnExitLinks = PackedInt64Array()
+Transitions/count = 2
+Transitions/0/Id = "554e7eca-7467-4b10-9abf-a9cb900f4dc4"
+Transitions/0/EventKey = 0
+Transitions/0/DecisionLink = 421132243992451388
+Transitions/0/StateLink = 2316408116370857058
+Transitions/0/TransitionSetLink = 0
+Transitions/1/Id = "b95a005c-666f-4068-9351-ca634bc81ddc"
+Transitions/1/EventKey = 0
+Transitions/1/DecisionLink = 764066950979653122
+Transitions/1/StateLink = 2789299338230217685
+Transitions/1/TransitionSetLink = 0
+ChildrenLinks = PackedInt64Array()
+ParentLink = 0
+Level = 0
+metadata/bot_document = "78b415be-693b-48fc-bf74-e5bf9c4a181c"
