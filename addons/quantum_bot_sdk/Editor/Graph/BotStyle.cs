@@ -37,6 +37,20 @@ namespace Quantum.BotSDK.Editor {
       _ => new Color("8c3d57"),
     };
 
+    public static readonly Color Active = new("ffd24a");
+    public static readonly Color Success = new("6ee07a");
+    public static readonly Color Failure = new("ff5c5c");
+    public static readonly Color Abort = new("c77dff");
+
+    /// <summary>The colour of what an agent does at a node.</summary>
+    public static Color Of(BotDebugStatus status) => status switch {
+      BotDebugStatus.Active => Active,
+      BotDebugStatus.Success => Success,
+      BotDebugStatus.Failure => Failure,
+      BotDebugStatus.Abort => Abort,
+      _ => Colors.Transparent,
+    };
+
     /// <summary>The colour of a value port, by the type of the value.</summary>
     public static Color OfValue(string type) => type switch {
       "Int32" or "Int" => new Color("6fb7ff"),

@@ -41,6 +41,9 @@ namespace Quantum.BotSDK.Editor {
     string _renameWhenReady = "";
     bool _isFilling;
 
+    /// <summary>The items that show what an agent does, with their own text and colour.</summary>
+    readonly List<(string Id, TreeItem Item, string Text, Color Color)> _live = new();
+
     BotDocument Document => _editor.Document;
 
     public void Setup(BotEditor editor) {
@@ -76,6 +79,7 @@ namespace Quantum.BotSDK.Editor {
     public void Refresh() {
       var selected = Id(GetSelected());
       _isFilling = true;
+      _live.Clear();
       Clear();
       if (Document != null) {
         var root = CreateItem();
@@ -190,6 +194,40 @@ namespace Quantum.BotSDK.Editor {
       item.SetMetadata(0, id);
       item.Collapsed = _collapsed.Contains(id);
       return item;
+    }
+
+    /// <summary>Colours what the watched agent does, and shows the values of its blackboard.</summary>
+    public void ShowLive() {
+      if (_live.Count == 0 && GetRoot() is { } root) {
+        Collect(root);
+      }
+      foreach (var (id, item, text, color) in _live) {
+        if (item.IsEditable(0)) {
+          // Its name is being changed.
+          continue;
+        }
+        var status = _editor.Live?.Of(id)?.Status ?? BotDebugStatus.None;
+        var isLast = _editor.Live?.AgeOf(id) == 0;
+        var shown = Document.FindVariable(id) is { Scope: BotVariableScope.Blackboard } variable && _editor.Live?.ValueOf(variable.Name) is { } value ? $"{variable.Name} = {value}" : text;
+        if (item.GetText(0) != shown) {
+          item.SetText(0, shown);
+        }
+        var wanted = status != BotDebugStatus.None ? BotStyle.Of(status) : isLast ? BotStyle.Active : color;
+        if (item.GetCustomColor(0) != wanted) {
+          item.SetCustomColor(0, wanted);
+        }
+      }
+    }
+
+    void Collect(TreeItem parent) {
+      foreach (var item in parent.GetChildren()) {
+        if (Document.FindNode(Id(item)) != null || Document.FindVariable(Id(item)) is { Scope: BotVariableScope.Blackboard }) {
+          var color = item.GetCustomColor(0);
+          // Without a colour of its own an item says black.
+          _live.Add((Id(item), item, item.GetText(0), color == Colors.Black || color.A == 0 ? GetThemeColor("font_color") : color));
+        }
+        Collect(item);
+      }
     }
 
     static TreeItem Find(TreeItem item, string id) {

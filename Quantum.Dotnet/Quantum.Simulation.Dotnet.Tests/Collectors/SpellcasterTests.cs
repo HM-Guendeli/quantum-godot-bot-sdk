@@ -12,11 +12,11 @@ namespace Quantum.Tests {
     static readonly AssetGuid Map = new(3117678447127958250);
     static readonly AssetGuid Systems = new(324497029216924083);
     static readonly AssetGuid Blackboard = new(471601307543728899);
-    static readonly AssetGuid Soldier = new(1314402207531572211);
+    internal static readonly AssetGuid Soldier = new(1314402207531572211);
     static readonly AssetGuid Necromancer = new(1324793428398406608);
     static readonly AssetGuid Knight = new(1410192386537224771);
 
-    static FrameEmulator Create(params Type[] without) {
+    internal static FrameEmulator Create(params Type[] without) {
       var assets = AssetFiles.LoadAll();
       var runtimeConfig = new RuntimeConfig { Seed = 7 };
       runtimeConfig.SpellcasterSampleConfig.UTBlackboard = new AssetRef<AIBlackboard>(Blackboard);
@@ -33,7 +33,7 @@ namespace Quantum.Tests {
       return emulator;
     }
 
-    static EntityRef Send(FrameEmulator emulator, AssetGuid enemy, FP x, FP z) {
+    internal static EntityRef Send(FrameEmulator emulator, AssetGuid enemy, FP x, FP z) {
       var entity = emulator.Frame.Create(new AssetRef<EntityPrototype>(enemy));
       emulator.Frame.Unsafe.GetPointer<Transform3D>(entity)->Position = new FPVector3(x, 0, z);
       return entity;

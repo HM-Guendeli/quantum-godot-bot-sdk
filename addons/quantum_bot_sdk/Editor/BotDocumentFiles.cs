@@ -116,9 +116,20 @@ namespace Quantum.BotSDK.Editor {
       return QuantumEditorPlugin.RebuildAssetIndex("res://", TresFiles("res://").ToList(), reportSummary: false);
     }
 
-    static BotDocument Find(string id, BotDocumentAsset compiled) {
-      return compiled.Document.Id == id ? compiled.Document
-        : List().Select(f => (ResourceLoader.Load(f) as BotDocumentAsset)?.Document).FirstOrDefault(d => d?.Id == id);
+    static BotDocument Find(string id, BotDocumentAsset compiled) => compiled.Document.Id == id ? compiled.Document : FindAsset(id)?.Document;
+
+    /// <summary>The document with an id, or null.</summary>
+    public static BotDocumentAsset FindAsset(string id) => List().Select(f => ResourceLoader.Load(f) as BotDocumentAsset).FirstOrDefault(d => d?.Document.Id == id);
+
+    /// <summary>The file of the document that a compiled asset was made from, or null.</summary>
+    /// <param name="assetPath">Quantum's path of the asset: without res:// and extension.</param>
+    public static string DocumentOf(string assetPath) {
+      var compiled = $"res://{assetPath}.tres";
+      if (!Godot.FileAccess.FileExists(compiled)) {
+        return null;
+      }
+      var id = Regex.Match(Godot.FileAccess.GetFileAsString(compiled), $"^metadata/{OwnerMetadata} = \"([^\"]+)\"", RegexOptions.Multiline);
+      return id.Success ? FindAsset(id.Groups[1].Value)?.ResourcePath : null;
     }
 
     static (int Written, int Removed) Write(BotDocument document, BotCompilerResult result) {

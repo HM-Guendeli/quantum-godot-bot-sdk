@@ -219,6 +219,16 @@ What it showed:
   initialised its agent twice, which lost the first one's lists in the frame heap.
 - Still not done: weighted curve tangents give a warning on import instead of keeping Unity's samples.
 
+**M6 is done**: picking a running agent in the Bot SDK screen opens its document and lights it up. What it showed:
+
+- The editor asks about ten times a second and the game answers once, as the State Inspector does. The game only records the picked agent.
+- The states of tree nodes, the current state and the cooldowns are read from the verified frame, so an agent can be picked at any time. Only what
+  the frame does not hold comes from the debug events: last transitions, aborts, checks, ranks, scores and curve inputs.
+- Events of predicted frames are dropped, so a rollback cannot show something that did not happen. To be tried with two clients in M7.
+- Differs from Unity: a tree that ends in each frame keeps showing its last results, where Unity shows nothing, and considerations that a
+  decision did not look at show no old numbers.
+- Not ported: Unity's debug points, which pause the game when an agent reaches a node.
+
 ## Risks
 
 1. **Reference data is one version line older** (3.9.3 against 3.10.6). A difference may come from a changed compiler, so each one is

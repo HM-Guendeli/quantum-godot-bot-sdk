@@ -96,6 +96,7 @@ namespace Quantum.BotSDK.Editor {
           var label = new Label { Text = $"{sign} {item.Name}", TooltipText = $"{what}. Double-click the node to change it.", MouseFilter = MouseFilterEnum.Pass };
           label.AddThemeColorOverride("font_color", color);
           Row(label);
+          _liveItems.Add((item.Id, label, color));
         }
       }
     }

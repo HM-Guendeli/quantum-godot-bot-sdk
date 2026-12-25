@@ -50,6 +50,8 @@ namespace Quantum.BotSDK.Editor {
       SizeFlagsVertical = SizeFlags.ExpandFill;
       ShowArrangeButton = false;
       MinimapEnabled = false;
+      // Considerations are large, and it matters to see which one of them runs.
+      ZoomMin = 0.08f;
       SetupTree();
       foreach (var kind in Enum.GetValues<BotSlotKind>().Where(k => k != BotSlotKind.Flow)) {
         // "Right" as in the right end of the line, which is at the input. "Left" would tear lines off outputs.
@@ -114,6 +116,13 @@ namespace Quantum.BotSDK.Editor {
       }
       _isBuilding = false;
       ConnectAll();
+    }
+
+    /// <summary>Shows what the watched agent does.</summary>
+    public void ShowLive() {
+      foreach (var node in GraphNodes) {
+        node.ShowLive(_editor.Live);
+      }
     }
 
     void AddGraphNode(BotNode item, bool isEntry, IReadOnlyDictionary<string, string> errors, HashSet<string> selected) {
