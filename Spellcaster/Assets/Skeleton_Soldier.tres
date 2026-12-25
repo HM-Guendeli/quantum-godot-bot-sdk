@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.CharacterController3DConfig"
+Guid = 402346819720653437
+Offset/X = 0
+Offset/Y = 32768
+Offset/Z = 0
+Radius = 32768
+MaxPenetration = 6553
+PenetrationCorrection = 32768
+Extent = 0
+MaxContacts = 4
+LayerMask/BitMask = 65
+UseManifoldNormal = false
+AirControl = false
+Acceleration = 655360
+Braking = 655360
+BaseJumpImpulse = 131072
+MaxSpeed = 131072
+Gravity/X = 0
+Gravity/Y = -655360
+Gravity/Z = 0
+MaxSlope = 3932160
+MaxSlopeSpeed = 327680

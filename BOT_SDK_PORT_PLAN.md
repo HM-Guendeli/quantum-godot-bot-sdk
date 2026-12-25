@@ -109,7 +109,7 @@ against the decompiled compiler:
 - GUIDs are a hash of document id, node id and role. Recompiling or renaming keeps every reference, and all machines get the
   same result. Unity's own GUID function depends on Unity asset ids and cannot be reproduced.
 - Recompiling removes assets whose nodes are gone, and only files this document created.
-- Curves: edited as Godot `Curve`, baked to `FPAnimationCurve` with 33 samples (resolution 32), as Unity's
+- Curves: edited on the node, baked to `FPAnimationCurve` with 33 samples (resolution 32), as Unity's
   compiler does. Godot's `Curve` has no weighted tangents: imported keys that use them keep Unity's baked samples until edited.
 
 ### Importing Unity documents
@@ -209,6 +209,15 @@ What it showed:
 - Decorators and services start at one node in the inner graph, where Unity has two.
 - Muting a node mutes the link to its parent, as in Unity. Single decorators and services cannot be muted, in Unity neither.
 - "Convert to..." works for every node with a class. Links and values that do not fit the new class are dropped.
+
+**M5 is done**: `SpellcasterUT` can be opened, changed, compiled and played in `Spellcaster/Spellcaster.tscn`. What it showed:
+
+- Response curves have an editor of our own instead of Godot's `Curve`: that one has no steps, which the sample uses, and it keeps an
+  undo history apart from the document's.
+- The compiler refuses a curve that ends at an input of 0: the simulation divides by it.
+- Two marked edits in the Spellcaster simulation. Quantum 3.1.1 logs an error for `GetPlayerCommand` without an index, and the sample
+  initialised its agent twice, which lost the first one's lists in the frame heap.
+- Still not done: weighted curve tangents give a warning on import instead of keeping Unity's samples.
 
 ## Risks
 

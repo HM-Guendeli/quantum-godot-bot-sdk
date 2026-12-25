@@ -36,6 +36,56 @@ namespace Quantum.BotSDK.Editor {
       return path;
     }
 
+    /// <summary>The place of the fixed node of a graph, which stands for the graph's owner. Null when the graph has none.</summary>
+    public static (int X, int Y)? Entry(BotNode owner, string graph) => owner switch {
+      StateNode state => (state.EntryX, state.EntryY),
+      TransitionNode transition => (transition.EntryX, transition.EntryY),
+      AssetNode node => (node.EntryX, node.EntryY),
+      ConsiderationNode node when graph.EndsWith(BotGraphs.Actions, StringComparison.Ordinal) => (node.ActionsX, node.ActionsY),
+      ConsiderationNode node when graph.EndsWith(BotGraphs.Rank, StringComparison.Ordinal) => (node.RankX, node.RankY),
+      ConsiderationNode node when graph.EndsWith(BotGraphs.Commitment, StringComparison.Ordinal) => (node.CommitmentX, node.CommitmentY),
+      _ => null,
+    };
+
+    public static void SetEntry(BotNode owner, string graph, int x, int y) {
+      switch (owner) {
+        case StateNode state:
+          (state.EntryX, state.EntryY) = (x, y);
+          break;
+        case TransitionNode transition:
+          (transition.EntryX, transition.EntryY) = (x, y);
+          break;
+        case AssetNode node:
+          (node.EntryX, node.EntryY) = (x, y);
+          break;
+        case ConsiderationNode node when graph.EndsWith(BotGraphs.Actions, StringComparison.Ordinal):
+          (node.ActionsX, node.ActionsY) = (x, y);
+          break;
+        case ConsiderationNode node when graph.EndsWith(BotGraphs.Rank, StringComparison.Ordinal):
+          (node.RankX, node.RankY) = (x, y);
+          break;
+        case ConsiderationNode node when graph.EndsWith(BotGraphs.Commitment, StringComparison.Ordinal):
+          (node.CommitmentX, node.CommitmentY) = (x, y);
+          break;
+      }
+    }
+
+    /// <summary>The nodes an output leads to one after the other: actions, decorators or services in the order they run.</summary>
+    public static List<BotNode> Chain(BotDocument document, string id, string slot) {
+      var chain = new List<BotNode>();
+      for (var next = Next(id, slot); next != null && !chain.Contains(next); next = Next(next.Id, BotSlots.Next)) {
+        chain.Add(next);
+      }
+      return chain;
+
+      BotNode Next(string from, string fromSlot) => document.Links.FirstOrDefault(l => l.From == from && l.FromSlot == fromSlot) is { } link ? document.FindNode(link.To) : null;
+    }
+
+    /// <summary>The node that feeds an input, or null.</summary>
+    public static BotNode Source(BotDocument document, string id, string slot) {
+      return document.Links.FirstOrDefault(l => l.To == id && l.ToSlot == slot) is { } link ? document.FindNode(link.From) : null;
+    }
+
     /// <summary>Adds a node. The first state of a graph becomes its default state.</summary>
     public static T Add<T>(BotDocument document, T node, string graph, int x, int y) where T : BotNode {
       (node.Graph, node.X, node.Y) = (graph, x, y);
@@ -99,7 +149,8 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Links two slots. A slot that takes one link loses the one it had.</summary>
     public static BotLink Connect(BotDocument document, string from, string fromSlot, string to, string toSlot) {
-      var isSingle = IsChain(fromSlot) || document.FindNode(from) is RootNode;
+      var source = document.FindNode(from);
+      var isSingle = source is RootNode || IsChain(fromSlot) && !(source is ConsiderationNode && fromSlot == BotSlots.Next);
       document.Links.RemoveAll(l => (l.To == to && l.ToSlot == toSlot) || (l.From == from && l.FromSlot == fromSlot && isSingle));
       var link = new BotLink { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot };
       document.Links.Add(link);

@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/QuantumEntityView.cs" id="1"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3"]
+
+[sub_resource type="Resource" id="Components"]
+script = ExtResource("3")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.SpellPrototype"
+Components/0/SpellType/Value = 0
+Components/0/ApplyToTarget = -131072
+Components/0/ApplyToOthers = -196608
+Components/0/Radius = 196608
+Components/0/Speed = 1310720
+Components/0/SpellSequence = 0
+
+[sub_resource type="StandardMaterial3D" id="BodyColor"]
+albedo_color = Color(1, 0.4, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.4, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="BodyMesh"]
+material = SubResource("BodyColor")
+radius = 0.5
+height = 1.0
+
+[node name="Fireball" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("BodyMesh")
+cast_shadow = 0
+
+[node name="View" type="Node" parent="."]
+script = ExtResource("1")
+ViewGuid = 1990205936295343404
+
+[node name="Prototype" type="Node" parent="."]
+script = ExtResource("2")
+Components = SubResource("Components")
+PrototypeGuid = 1529982308678057475

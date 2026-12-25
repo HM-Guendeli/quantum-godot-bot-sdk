@@ -41,12 +41,7 @@ namespace Quantum.BotSDK.Editor {
       _scale = EditorInterface.Singleton.GetEditorScale();
       IsEntry = isEntry;
       Name = item.Id;
-      var (x, y) = item switch {
-        StateNode s when isEntry => (s.EntryX, s.EntryY),
-        TransitionNode t when isEntry => (t.EntryX, t.EntryY),
-        AssetNode a when isEntry => (a.EntryX, a.EntryY),
-        _ => (item.X, item.Y),
-      };
+      var (x, y) = (isEntry ? BotEdits.Entry(item, editor.Graph) : null) ?? (item.X, item.Y);
       PositionOffset = new Vector2(x, y) * _scale;
       Title = item.Name;
       switch (item) {
@@ -58,6 +53,12 @@ namespace Quantum.BotSDK.Editor {
           break;
         case AssetNode node when isEntry:
           BuildEntry(node);
+          break;
+        case ConsiderationNode consideration when isEntry:
+          BuildEntry(consideration);
+          break;
+        case ConsiderationNode consideration:
+          BuildConsideration(consideration);
           break;
         case RootNode:
           BuildRoot();
@@ -105,6 +106,10 @@ namespace Quantum.BotSDK.Editor {
 
     void BuildEntry(StateNode state) {
       Title = $"{state.Name}: actions";
+      BuildActionLists();
+    }
+
+    void BuildActionLists() {
       BotStyle.SetTitleColor(this, BotStyle.Entry);
       foreach (var (slot, text) in new[] { (BotSlots.OnEnter, "On Enter"), (BotSlots.OnUpdate, "On Update"), (BotSlots.OnExit, "On Exit") }) {
         Row(new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Right }, output: slot, outputColor: BotStyle.ActionPort);
@@ -237,6 +242,10 @@ namespace Quantum.BotSDK.Editor {
           BotStyle.SetTitleColor(this, BotStyle.Decision);
           Row(new Label { Text = Title == type.Name ? "Decision" : type.Name, HorizontalAlignment = HorizontalAlignment.Right }, output: BotSlots.Result, outputColor: BotStyle.DecisionPort);
           break;
+        case ResponseCurve curve:
+          BotStyle.SetTitleColor(this, BotStyle.Curve);
+          BuildCurve(curve);
+          break;
         case AIFunction:
           BotStyle.SetTitleColor(this, BotStyle.Function);
           var result = BotObjects.FunctionResultType(type)?.Name ?? "";
@@ -251,7 +260,7 @@ namespace Quantum.BotSDK.Editor {
           Row(new Label { Text = $"Decision {i + 1}" }, input: BotSlots.DecisionsPrefix + i, inputColor: BotStyle.DecisionPort);
         }
       }
-      foreach (var field in BotSlotRules.Fields(node.Asset)) {
+      foreach (var field in BotSlotRules.Fields(node.Asset).Where(f => f.FieldType != typeof(FPAnimationCurve) || node.Asset is not ResponseCurve)) {
         BuildField(field);
       }
     }
@@ -317,7 +326,7 @@ namespace Quantum.BotSDK.Editor {
 
     void AddCollapseButton(bool collapsed) {
       var id = _item.Id;
-      var button = new Button { Text = collapsed ? "+" : "–", Flat = true, TooltipText = collapsed ? "Show the transitions" : "Hide the transitions", FocusMode = FocusModeEnum.None };
+      var button = new Button { Text = collapsed ? "+" : "–", Flat = true, TooltipText = collapsed ? "Expand" : "Collapse", FocusMode = FocusModeEnum.None };
       button.Pressed += () => _editor.Edit(collapsed ? "Expand node" : "Collapse node", d => {
         switch (d.FindNode(id)) {
           case StateNode state:
@@ -325,6 +334,9 @@ namespace Quantum.BotSDK.Editor {
             break;
           case TransitionSetNode set:
             set.Collapsed = !collapsed;
+            break;
+          case ConsiderationNode consideration:
+            consideration.Collapsed = !collapsed;
             break;
         }
       });

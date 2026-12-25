@@ -25,17 +25,6 @@ namespace Quantum.BotSDK.Editor {
       return document.Links.FirstOrDefault(l => l.To == id && l.FromSlot == BotSlots.Children);
     }
 
-    /// <summary>The decorators or services of a node, in the order they run.</summary>
-    public static List<BotNode> Chain(BotDocument document, string id, string slot) {
-      var chain = new List<BotNode>();
-      for (var next = Next(id, slot); next != null && !chain.Contains(next); next = Next(next.Id, BotSlots.Next)) {
-        chain.Add(next);
-      }
-      return chain;
-
-      BotNode Next(string from, string fromSlot) => document.Links.FirstOrDefault(l => l.From == from && l.FromSlot == fromSlot) is { } link ? document.FindNode(link.To) : null;
-    }
-
     /// <summary>The place of each node in the order the tree is walked through, from 1. Nodes that never run have none.</summary>
     public static Dictionary<string, int> Order(BotDocument document) {
       var order = new Dictionary<string, int>();
@@ -91,6 +80,7 @@ namespace Quantum.BotSDK.Editor {
       BTService => new[] { typeof(BTService) },
       AIAction => new[] { typeof(AIAction) },
       HFSMDecision => new[] { typeof(HFSMDecision) },
+      ResponseCurve => Array.Empty<Type>(),
       AIFunction => new[] { typeof(AIFunction) },
       _ => Array.Empty<Type>(),
     };

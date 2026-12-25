@@ -10,6 +10,9 @@ namespace Quantum.BotSDK.Editor {
   public static class BotCurves {
     const int Resolution = 32;
 
+    /// <summary>Unity's number for a curve that keeps its first and last value outside its keys.</summary>
+    public const int ClampForever = 8;
+
     /// <summary>A curve through <paramref name="keys"/>, sorted by time, with samples like Unity's <c>AnimationCurve</c>.</summary>
     public static FPAnimationCurve Create(BotCurveKey[] keys, int preWrapMode, int postWrapMode) {
       var curve = new FPAnimationCurve {
@@ -32,12 +35,17 @@ namespace Quantum.BotSDK.Editor {
       if (curve.Samples is { Length: > 0 }) {
         return;
       }
+      Bake(ref curve, KeysOf(curve));
+    }
+
+    /// <summary>The keys of a curve, for an editor.</summary>
+    public static BotCurveKey[] KeysOf(in FPAnimationCurve curve) {
       var source = curve.Keys ?? Array.Empty<FPAnimationCurve.Keyframe>();
       var keys = new BotCurveKey[source.Length];
       for (var i = 0; i < keys.Length; ++i) {
         keys[i] = new BotCurveKey(source[i].Time.AsFloat, source[i].Value.AsFloat, Tangent(source[i].InTangent), Tangent(source[i].OutTangent));
       }
-      Bake(ref curve, keys);
+      return keys;
     }
 
     // A step has an infinite tangent, which the asset stores as the smallest FP.

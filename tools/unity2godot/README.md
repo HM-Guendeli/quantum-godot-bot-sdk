@@ -2,7 +2,8 @@
 
 Converts the AI assets that Unity's editor compiled in Photon's Bot SDK sample to `.tres` files with the same GUIDs. The tests
 compare the output of our document compiler with them (`Quantum.Dotnet/Quantum.Simulation.Dotnet.Tests/Documents/Unity`). It
-also converts the `SystemsConfig` of the Collectors sample, which goes to `Collectors/Assets`.
+also converts the `SystemsConfig` of both samples and the character controllers of the Spellcaster's enemies, which go to
+`Collectors/Assets` and `Spellcaster/Assets`.
 
 ```
 dotnet run -- <Unity sample>/Assets [<Godot project folder>]

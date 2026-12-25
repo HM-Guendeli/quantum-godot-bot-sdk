@@ -9,7 +9,8 @@ namespace Quantum
     // Spawn Enemies based on Commands that comes from Unity
     public override void Update(Frame frame)
     {
-      var spawnCommand = frame.GetPlayerCommand(0) as SpawnEnemyCommand;
+      // Quantum Godot: Quantum 3.1.1 logs an error for the overload without an index.
+      var spawnCommand = frame.GetPlayerCommand<SpawnEnemyCommand>(0, 0);
       if(spawnCommand != null)
       {
         var newEnemy = frame.Create(spawnCommand.EnemyPrototype);

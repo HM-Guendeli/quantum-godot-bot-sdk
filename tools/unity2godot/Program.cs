@@ -29,6 +29,10 @@ foreach (var file in Directory.EnumerateFiles(Path.Combine(unity, Compiled), "*.
   ConvertFile(file, Path.Combine(Output, Path.GetFileName(Path.GetDirectoryName(file))!));
 }
 ConvertFile(Path.Combine(unity, Database, "1 - Collectors Sample/SystemsConfig_CollectorsSample.asset"), "Collectors/Assets");
+ConvertFile(Path.Combine(unity, Database, "2 - Spellcaster Sample/SystemsConfig_SpellcasterSample.asset"), "Spellcaster/Assets");
+foreach (var enemy in new[] { "Skeleton_Knight", "Skeleton_Necromancer", "Skeleton_Soldier" }) {
+  ConvertFile(Path.Combine(unity, Database, $"2 - Spellcaster Sample/KCC_Config/{enemy}.asset"), "Spellcaster/Assets");
+}
 Console.WriteLine($"{written.Count} assets written, {errors} errors");
 return errors == 0 ? 0 : 1;
 

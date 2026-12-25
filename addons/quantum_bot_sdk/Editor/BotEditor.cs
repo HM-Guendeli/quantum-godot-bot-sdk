@@ -15,7 +15,7 @@ namespace Quantum.BotSDK.Editor {
 
     readonly MenuButton _documents = new() { Text = NoDocument, Flat = false, TooltipText = "The AI documents of the project" };
     readonly HBoxContainer _path = new();
-    readonly Label _hint = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = SizeFlags.ExpandFill };
+    readonly Label _hint = new() { Text = "Open an AI document from the list above or the FileSystem dock.", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = SizeFlags.ExpandFill };
     readonly HSplitContainer _content = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     readonly ItemList _messages = new() { Visible = false, CustomMinimumSize = new Vector2(0, 110) };
     readonly ConfirmationDialog _nameDialog = new() { Title = "Rename" };
@@ -59,6 +59,9 @@ namespace Quantum.BotSDK.Editor {
 
     public BotDocument Document => Asset?.Document;
 
+    /// <summary>The node whose inner graph is open, or null in the document's own graph.</summary>
+    public BotNode GraphOwner => Document?.FindNode(BotEdits.Owner(Graph));
+
     public override void _Ready() {
       Name = "BotSDK";
       SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -68,14 +71,13 @@ namespace Quantum.BotSDK.Editor {
       var create = new MenuButton { Text = "New...", Flat = false, TooltipText = "Create an AI document" };
       create.GetPopup().AddItem("State Machine (HFSM)", (int)BotDocumentKind.HFSM);
       create.GetPopup().AddItem("Behaviour Tree (BT)", (int)BotDocumentKind.BT);
+      create.GetPopup().AddItem("Utility Theory (UT)", (int)BotDocumentKind.UT);
       create.GetPopup().IdPressed += id => ShowNewDialog((BotDocumentKind)id);
       bar.AddChild(create);
       bar.AddChild(ToolButton("Save", "Save the changed documents. Godot's Save does it too.", () => SaveAll()));
       bar.AddChild(new VSeparator());
       bar.AddChild(ToolButton("Add Node", "Also: right-click or Space on the canvas", () => Canvas.AddNode(Canvas.Size / 2)));
       bar.AddChild(ToolButton("Center", "Show the whole graph", () => Canvas.Center()));
-      bar.AddChild(new VSeparator());
-      bar.AddChild(_path);
       bar.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
       bar.AddChild(ToolButton("Compile", "Save this document and write its Quantum assets", () => {
         if (Asset != null) {
@@ -84,6 +86,10 @@ namespace Quantum.BotSDK.Editor {
       }));
       bar.AddChild(ToolButton("Compile All", "Save and compile all documents of the project", () => Compile(BotDocumentFiles.List())));
       AddChild(bar);
+      // In a line of its own that scrolls: a long path must not make the dock wider.
+      var path = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever };
+      path.AddChild(_path);
+      AddChild(path);
       AddChild(_hint);
       AddChild(_content);
       AddChild(_messages);
@@ -312,12 +318,10 @@ namespace Quantum.BotSDK.Editor {
 
     void Refresh() {
       _isRefreshQueued = false;
-      var canEdit = Document is { Kind: BotDocumentKind.HFSM or BotDocumentKind.BT };
+      var canEdit = Document != null;
       _hint.Visible = !canEdit;
       _content.Visible = canEdit;
-      _hint.Text = Document == null ? "Open an AI document from the list above or the FileSystem dock."
-        : "Utility theory documents cannot be edited so far. This one can be compiled.";
-      if (canEdit && Graph != BotGraphs.Root && Document.FindNode(Graph) == null) {
+      if (canEdit && Graph != BotGraphs.Root && GraphOwner == null) {
         Graph = BotGraphs.Root;
       }
       UpdateTitle();
@@ -371,11 +375,23 @@ namespace Quantum.BotSDK.Editor {
         return;
       }
       foreach (var graph in BotEdits.Path(Document, Graph)) {
-        var button = new Button { Text = graph == BotGraphs.Root ? "Root" : NameOf(graph), Flat = graph != Graph };
-        button.Pressed += () => Open(graph);
         if (_path.GetChildCount() > 0) {
           _path.AddChild(new Label { Text = "›" });
         }
+        if (Document.FindNode(BotEdits.Owner(graph)) is not ConsiderationNode consideration) {
+          Add(graph == BotGraphs.Root ? "Root" : NameOf(graph), graph != Graph, () => Open(graph));
+          continue;
+        }
+        Add(consideration.Name, true, () => ShowItem(consideration.Id));
+        _path.AddChild(new Label { Text = "›" });
+        foreach (var (name, inner) in new[] { ("Actions", BotGraphs.Actions), ("Rank", BotGraphs.Rank), ("Commitment", BotGraphs.Commitment), ("Curves", BotGraphs.Curves) }) {
+          Add(name, graph != consideration.Id + inner, () => Open(consideration.Id + inner));
+        }
+      }
+
+      void Add(string text, bool isFlat, Action pressed) {
+        var button = new Button { Text = text, Flat = isFlat };
+        button.Pressed += pressed;
         _path.AddChild(button);
       }
     }
@@ -388,9 +404,11 @@ namespace Quantum.BotSDK.Editor {
     }
 
     public void OpenParent() {
-      var child = Graph;
-      Open(Document.FindNode(Graph)?.Graph ?? BotGraphs.Root);
-      _selectWhenReady = new[] { child };
+      var child = GraphOwner;
+      Open(child?.Graph ?? BotGraphs.Root);
+      if (child != null) {
+        _selectWhenReady = new[] { child.Id };
+      }
     }
 
     /// <summary>Opens the graph a node is drawn in, and shows it there.</summary>
