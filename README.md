@@ -2,7 +2,7 @@
 
 A port of Photon's **Quantum Bot SDK 3.10.6** (HFSM, behaviour trees and utility theory) from Unity to Godot 4.8 (.NET) with
 the Quantum Godot addon 3.1.1. AI documents are made in a visual editor or imported from Unity, compiled to Quantum assets and
-debugged in the running game. What was ported and how is in `BOT_SDK_PORT_PLAN.md`.
+debugged in the running game. This repository is a Godot project with the addon and two samples.
 
 | Folder | Content |
 |---|---|
@@ -11,12 +11,88 @@ debugged in the running game. What was ported and how is in `BOT_SDK_PORT_PLAN.m
 | `Collectors/`, `QuantumUser/Simulation/Collectors/` | The Collectors sample: bots carry jewels to a box. |
 | `Spellcaster/`, `QuantumUser/Simulation/Spellcaster/` | The Spellcaster sample: a spellcaster defends a castle with utility theory (UT). |
 | `QuantumUser/Resources/DB/CircuitExport/` | The assets compiled from the documents. Do not edit them. |
-| `tools/unity2godot/` | Converts what Unity's compiler made of the sample, which the tests compare our compiler with. |
 
-## Build and play
+## Install into your own project
 
-1. Once per machine, from this folder, seed NuGet's package cache from the Godot download:
-   `dotnet restore addons/quantum/Build/GodotPackages.csproj --source "<Godot folder>/GodotSharp/Tools/nupkgs"`
+You need the Godot 4.8 .NET editor, the .NET 10 SDK and Photon's Quantum SDK for Godot. The steps call the game `MyGame`.
+
+### 1. Quantum
+
+If your game has Quantum already, go on with step 2.
+
+1. Create a Godot project and add a first C# script, so that Godot writes `MyGame.csproj` and `MyGame.sln`.
+2. Download the **Photon Quantum Godot SDK 3.1.1** from
+   [Photon's download page](https://doc.photonengine.com/quantum-godot-csharp/v3/getting-started/sdk-download). Extract it, and the addon zip
+   inside it into the game folder: all of its files go to `addons/quantum/`.
+3. In `MyGame.csproj`, set `<TargetFramework>` to `net10.0`, delete the second `<TargetFramework>` line (the one for Android) and add the import:
+
+   ```xml
+   <Project Sdk="Godot.NET.Sdk/4.8.0">
+     <PropertyGroup>
+       <TargetFramework>net10.0</TargetFramework>
+       <EnableDynamicLoading>true</EnableDynamicLoading>
+     </PropertyGroup>
+     <Import Project="addons/quantum/Build/Quantum.Godot.targets" />
+   </Project>
+   ```
+4. Once per machine, from the game folder, put Godot's packages into NuGet's cache. The version is the one of your editor. On macOS the Godot folder
+   is `Godot_mono.app/Contents/Resources`.
+
+   ```
+   dotnet restore addons/quantum/Build/GodotPackages.csproj -p:GodotPackagesVersion=4.8.0 --source "<Godot folder>/GodotSharp/Tools/nupkgs"
+   ```
+5. Run `dotnet build MyGame.csproj` twice. The first build copies Quantum's template game and stops with "Build again".
+6. Open the project in the editor and enable **Quantum** in **Project > Project Settings > Plugins**.
+
+### 2. Bot SDK
+
+1. Close the editor and copy two folders from this repository to the same places in the game:
+   - `addons/quantum_bot_sdk/`
+   - `QuantumUser/Simulation/BotSDK/`
+2. Generate the code for the Bot SDK's components, **before** you build. Building first fails with missing types such as `HFSMData`.
+
+   ```
+   <Godot> --headless --editor --path . -- --quantum-codegen
+   dotnet build MyGame.csproj
+   ```
+
+   `<Godot>` is the editor's executable, on macOS `Godot_mono.app/Contents/MacOS/Godot`. Many warnings about XML comments are normal. To hide them, add
+   `<NoWarn>$(NoWarn);CS1570;CS1572;CS1573</NoWarn>` to the `PropertyGroup` in
+   `Quantum.Dotnet/Quantum.Simulation.Dotnet/Quantum.Simulation.Dotnet.csproj.include`.
+3. Open the editor and enable **Quantum Bot SDK** in the plugin list. The **Bot SDK** screen appears beside 2D, 3D and Script.
+
+### 3. A first bot
+
+1. In the **Bot SDK** screen, make a state machine with **New...** and press **Compile**.
+2. The Bot SDK has no system that updates the agents: when that happens is up to the game. Add one to `QuantumUser/Simulation/` and build:
+
+   ```csharp
+   namespace Quantum {
+     using Quantum.BotSDK;
+
+     public unsafe class BotSystem : SystemMainThreadFilter<BotSystem.Filter> {
+       public struct Filter {
+         public EntityRef Entity;
+         public HFSMAgent* Agent;
+       }
+
+       public override void Update(Frame frame, ref Filter filter) {
+         HFSMManager.Update(frame, frame.DeltaTime, filter.Entity);
+       }
+     }
+   }
+   ```
+
+   Behaviour trees use `BTAgent` with `BTManager.Update`, utility theory `UTAgent` with `UTManager.Update`; the systems of the two samples show both.
+3. Add these to the `SystemsConfig` of the level, in this order: `Quantum.BotSDK.BotSDKSystem`, which initialises the agents,
+   `Quantum.BotSDK.BotSDKTimerSystem` and `Quantum.BotSystem`.
+4. Give an entity prototype the component `HFSMAgent` with the compiled asset as its root. If the document has blackboard entries, add an
+   `AIBlackboardComponent` with the compiled blackboard as well.
+
+## Play the samples
+
+1. Once per machine, from this folder, put Godot's packages into NuGet's cache:
+   `dotnet restore addons/quantum/Build/GodotPackages.csproj -p:GodotPackagesVersion=4.8.0 --source "<Godot folder>/GodotSharp/Tools/nupkgs"`
 2. Open the folder in the Godot 4.8 .NET editor, build, and run the project (F5). Move with W, A, S, D or the arrow keys.
 3. For the other sample, open `Spellcaster/Spellcaster.tscn` and run the scene (F6). Pick a skeleton and click on the field to send it.
 
