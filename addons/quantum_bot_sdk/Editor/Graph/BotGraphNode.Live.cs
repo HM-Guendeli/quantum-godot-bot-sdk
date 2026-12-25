@@ -72,17 +72,16 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Gives a port, and with it the end of its link, a colour. Null brings the own one back.</summary>
     void ColorPort(bool isOutput, int port, Color? color) {
-      if (port < 0) {
+      var key = isOutput ? port : -1 - port;
+      if (port < 0 || (color == null && !_portColors.ContainsKey(key))) {
         return;
       }
       var slot = isOutput ? GetOutputPortSlot(port) : GetInputPortSlot(port);
-      var key = isOutput ? slot : -1 - slot;
       var now = isOutput ? GetSlotColorRight(slot) : GetSlotColorLeft(slot);
       if (color != null) {
         _portColors.TryAdd(key, now);
-      } else if (!_portColors.Remove(key, out var own)) {
-        return;
       } else {
+        _portColors.Remove(key, out var own);
         color = own;
       }
       if (now == color) {
