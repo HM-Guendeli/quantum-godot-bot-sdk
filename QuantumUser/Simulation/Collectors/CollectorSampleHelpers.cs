@@ -22,18 +22,15 @@ namespace Quantum
 
     public static void SetupAsBot(Frame frame, EntityRef entity)
     {
-      // Create the HFSM Agent and pick the AIConfig, if there is any
-      var hfsmAgent = new HFSMAgent();
-      var hfsmRoot = frame.FindAsset<HFSMRoot>(frame.RuntimeConfig.CollectorsSampleConfig.ReplacementHFSM.Id);
-      HFSMManager.Init(frame, &hfsmAgent.Data, entity, hfsmRoot);
-      frame.Set(entity, hfsmAgent);
-
-      // Setup the blackboard
+      // Quantum Godot: Bot SDK 3.10 initializes an agent on its entity, so the components are added with their assets and
+      // BotSDKSystem initializes them. The sample did it on local copies, which now fails.
       var blackboardComponent = new AIBlackboardComponent();
-      var blackboardAsset = frame.FindAsset<AIBlackboard>(frame.RuntimeConfig.CollectorsSampleConfig.ReplacementAIBlackboard.Id);
-      var blackboardInitializerAsset = frame.FindAsset<AIBlackboardInitializer>(blackboardAsset.InitializerRef);
-      AIBlackboardInitializer.InitializeBlackboard(frame, &blackboardComponent, blackboardInitializerAsset);
+      blackboardComponent.Board = frame.RuntimeConfig.CollectorsSampleConfig.ReplacementAIBlackboard;
       frame.Set(entity, blackboardComponent);
+
+      var hfsmAgent = new HFSMAgent();
+      hfsmAgent.Data.Root = frame.RuntimeConfig.CollectorsSampleConfig.ReplacementHFSM;
+      frame.Set(entity, hfsmAgent);
 
       // Add the Bot component to store AI relevant data
       frame.Set(entity, default(Bot));

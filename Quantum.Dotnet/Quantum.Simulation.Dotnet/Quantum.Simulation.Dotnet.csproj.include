@@ -4,6 +4,8 @@
        the SDK update never rewrites it. -->
   <PropertyGroup>
     <QuantumUserDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../QuantumUser'))</QuantumUserDir>
+    <!-- Bot SDK's XML comments have broken tags and parameters that do not match. -->
+    <NoWarn>$(NoWarn);CS1570;CS1572;CS1573</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

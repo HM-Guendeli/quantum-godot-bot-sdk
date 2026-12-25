@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.HFSMState"
+Guid = 2080849756953184934
+CircuitId = "17abbc35-bc51-4430-b8cf-782815ec486c"
+Label = "BreakTime"
+Index = 4
+OnUpdateLinks = PackedInt64Array()
+OnEnterLinks = PackedInt64Array(3501100467267814220, 3981584442665491163)
+OnExitLinks = PackedInt64Array()
+Transitions/count = 1
+Transitions/0/Id = "e9b11a51-ad53-458e-b9e1-20e2b5e08f83"
+Transitions/0/EventKey = 0
+Transitions/0/DecisionLink = 1057811516604919294
+Transitions/0/StateLink = 2789299338230217685
+Transitions/0/TransitionSetLink = 0
+ChildrenLinks = PackedInt64Array()
+ParentLink = 0
+Level = 0

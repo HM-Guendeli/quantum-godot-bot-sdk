@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Collectors/Views/CollectorView.cs" id="1_view"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2_prototype"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3_set"]
+
+[sub_resource type="Resource" id="Components"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.CollectorPrototype"
+Components/0/Speed = 327680
+
+[node name="Collector_Base" type="Node2D"]
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.9, 0.92, 0.95, 1)
+polygon = PackedVector2Array(30, 0, 28.53, 9.27, 24.27, 17.63, 17.63, 24.27, 9.27, 28.53, 0, 30, -9.27, 28.53, -17.63, 24.27, -24.27, 17.63, -28.53, 9.27, -30, 0, -28.53, -9.27, -24.27, -17.63, -17.63, -24.27, -9.27, -28.53, -0, -30, 9.27, -28.53, 17.63, -24.27, 24.27, -17.63, 28.53, -9.27)
+
+[node name="Nose" type="Polygon2D" parent="."]
+color = Color(0.1, 0.1, 0.12, 1)
+polygon = PackedVector2Array(0, -28, 11, -8, -11, -8)
+
+[node name="CarriedCollectible" type="Polygon2D" parent="."]
+visible = false
+position = Vector2(0, 12)
+color = Color(1, 0.85, 0.2, 1)
+polygon = PackedVector2Array(0, -14, 10, 0, 0, 14, -10, 0)
+
+[node name="View" type="Node" parent="." node_paths=PackedStringArray("CarriedCollectible")]
+script = ExtResource("1_view")
+CarriedCollectible = NodePath("../CarriedCollectible")
+ViewGuid = 1452297143288246761
+BindBehaviour = 1
+
+[node name="Prototype" type="Node" parent="."]
+script = ExtResource("2_prototype")
+Components = SubResource("Components")
+PrototypeGuid = 1364587925268384905
+PhysicsCollider2D/ShapeConfig/ShapeType = 1
+PhysicsCollider2D/ShapeConfig/CircleRadius = 19661
+PhysicsCollider2D/ShapeConfig/CompoundShapes/count = 0
+PhysicsCollider2D/Layer = 6
+PhysicsCollider2D/IsTrigger = false
+PhysicsBody2D/Config/Value = 116
+PhysicsBody2D/Mass = 65536
+PhysicsBody2D/Drag = 32768
+PhysicsBody2D/AngularDrag = 32768
+PhysicsCallbacks2D/CallbackFlags/Value = 1152

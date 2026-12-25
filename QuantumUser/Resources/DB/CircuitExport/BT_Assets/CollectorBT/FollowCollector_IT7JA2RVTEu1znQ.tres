@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.FollowCollector"
+Guid = 3614063216914752132
+CircuitId = "0118c116-b236-4b65-872e-0fb864a0e8fa"
+Label = "FollowCollector"
+Id = 10
+Services = PackedInt64Array()
+CollectorBlackboardRef/Key = "IntruderRef"

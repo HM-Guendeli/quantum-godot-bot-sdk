@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/QuantumEntityView.cs" id="1_view"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2_prototype"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3_set"]
+
+[sub_resource type="Resource" id="Components"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.CollectiblePrototype"
+
+[node name="Collectible" type="Node2D"]
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(1, 0.85, 0.2, 1)
+polygon = PackedVector2Array(0, -22, 16, 0, 0, 22, -16, 0)
+
+[node name="View" type="Node" parent="."]
+script = ExtResource("1_view")
+ViewGuid = 329182917947367162
+
+[node name="Prototype" type="Node" parent="."]
+script = ExtResource("2_prototype")
+Components = SubResource("Components")
+PrototypeGuid = 1346439717783882492
+PhysicsCollider2D/ShapeConfig/ShapeType = 1
+PhysicsCollider2D/ShapeConfig/CircleRadius = 19661
+PhysicsCollider2D/ShapeConfig/CompoundShapes/count = 0
+PhysicsCollider2D/Layer = 0
+PhysicsCollider2D/IsTrigger = true

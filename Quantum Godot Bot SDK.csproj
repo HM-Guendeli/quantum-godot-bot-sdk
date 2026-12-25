@@ -4,5 +4,8 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>QuantumGodotBotSDK</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tools/**" />
+  </ItemGroup>
   <Import Project="addons/quantum/Build/Quantum.Godot.targets" />
 </Project>

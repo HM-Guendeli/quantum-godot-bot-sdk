@@ -38,7 +38,8 @@ namespace Quantum
             public FPVector2 FPVector2;
             public FPVector3 FPVector3;
             public string String;
-            public EntityRef EntityRef;
+            // Quantum Godot: an entity cannot be stored in an asset, and the asset codec reports the field as an error.
+            [NonSerialized] public EntityRef EntityRef;
             public AssetRef AssetRef;
         }
 

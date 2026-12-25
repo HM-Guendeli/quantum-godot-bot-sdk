@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://bd04avfetbhkv"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_mcd6m"]
+
+[resource]
+script = ExtResource("1_mcd6m")
+AssetType = "Quantum.Map"
+Guid = 1710471675203725834
+UserAsset = 0
+Scene = ""
+ScenePath = ""
+SceneGuid = ""
+WorldSize = 256
+BucketsCount = 16
+BucketsSubdivisions = 8
+BucketingAxis = 0
+SortingAxis = 1
+SceneMeshCellSize = 262144
+TriangleMeshCellSize = -1
+StaticColliders3DTrianglesData = 0
+SerializeTrianglesMetadata = false
+GridSizeX = 64
+GridSizeY = 64
+GridNodeSize = 4
+NavMeshAssets = PackedInt64Array()
+Regions = PackedStringArray()
+StaticColliders2D/count = 1
+StaticColliders2D/0/Rotation = 0
+StaticColliders2D/0/Position/X = 0
+StaticColliders2D/0/Position/Y = 327680
+StaticColliders2D/0/Height = 0
+StaticColliders2D/0/VerticalOffset = 0
+StaticColliders2D/0/PhysicsMaterial = 0
+StaticColliders2D/0/Layer = 0
+StaticColliders2D/0/ShapeType = 4
+StaticColliders2D/0/CircleRadius = 0
+StaticColliders2D/0/BoxExtents/X = 32768
+StaticColliders2D/0/BoxExtents/Y = 32768
+StaticColliders2D/0/CapsuleSize/X = 0
+StaticColliders2D/0/CapsuleSize/Y = 0
+StaticColliders2D/0/EdgeExtent = 0
+StaticColliders2D/0/PolygonCollider/Vertices/count = 0
+StaticColliders2D/0/PolygonCollider/Normals/count = 0
+StaticColliders2D/0/StaticData/Name = "DeliveryPoint"
+StaticColliders2D/0/StaticData/Tag = ""
+StaticColliders2D/0/StaticData/Layer = 0
+StaticColliders2D/0/StaticData/Asset = 0
+StaticColliders2D/0/StaticData/IsTrigger = true
+StaticColliders2D/0/StaticData/ColliderIndex = 0
+StaticColliders2D/0/StaticData/MutableMode = 0
+StaticColliders3D/count = 0
+MapEntities/count = 0
+SerializedTriangleDataUncompressedSize = 0

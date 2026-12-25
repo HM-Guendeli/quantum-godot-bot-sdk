@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.SetBlackboardInt"
+Guid = 3501100467267814220
+CircuitId = "e73d4107-7e30-4bdb-a22f-fe1eef472a16"
+Label = ""
+Key/Key = "TokensReturned"
+Value/Source = 1
+Value/Key = ""
+Value/DefaultValue = 0
+Value/FunctionRef = 0

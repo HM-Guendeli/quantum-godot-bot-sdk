@@ -58,7 +58,7 @@ namespace Quantum
 
       if (frame.Has<UTAgent>(filter.Entity) == true)
       {
-        UTManager.Update(frame, default, filter.Entity);
+        UTManager.Update(frame, filter.Entity); // Quantum Godot: Bot SDK 3.10 has no delta time here
       }
 
       // At this point, the AI update already filled the bot input struct

@@ -30,11 +30,11 @@ namespace Quantum
 
 			if (targetEntity != default)
 			{
-				bb->Set(f, CollectorBlackboardRef.Key, targetEntity)->TriggerDecorators(p);
+				bb->Set(f, CollectorBlackboardRef.Key, targetEntity)->TriggerDecorators(p, ref aiContext); // Quantum Godot: Bot SDK 3.10 needs the context
 			}
 			else if (previousTarget != default)
 			{
-				bb->Set(f, CollectorBlackboardRef.Key, default(EntityRef))->TriggerDecorators(p);
+				bb->Set(f, CollectorBlackboardRef.Key, default(EntityRef))->TriggerDecorators(p, ref aiContext); // Quantum Godot: Bot SDK 3.10 needs the context
 			}
 		}
 	}

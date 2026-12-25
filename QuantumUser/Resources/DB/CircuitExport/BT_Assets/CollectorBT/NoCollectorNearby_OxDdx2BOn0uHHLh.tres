@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.NoCollectorNearby"
+Guid = 4284344712079818529
+CircuitId = "13c8c40e-d08c-4a66-ab44-36e2f18acdbc"
+Label = "NoCollectorNearby"
+Id = 4
+Child = 3673180642016512713
+AbortType = 1
+CollectorBlackboardRef/Key = "IntruderRef"

@@ -15,7 +15,8 @@ namespace Quantum
             public FP AsFP;
             public FPVector2 AsFPVector2;
             public FPVector3 AsFPVector3;
-            public EntityRef AsEntityRef;
+            // Quantum Godot: an entity cannot be stored in an asset, and the asset codec reports the field as an error.
+            [NonSerialized] public EntityRef AsEntityRef;
             public AssetRef AsAssetRef;
         }
 

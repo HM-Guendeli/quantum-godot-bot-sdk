@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.AIConfig"
+Guid = 431130948603285923
+DefaultConfig = 431130948603285923
+KeyValuePairs/count = 1
+KeyValuePairs/0/Key = "RestDuration"
+KeyValuePairs/0/Type = 4
+KeyValuePairs/0/Value/Integer = 0
+KeyValuePairs/0/Value/Boolean = false
+KeyValuePairs/0/Value/Byte = 0
+KeyValuePairs/0/Value/FP = 131072
+KeyValuePairs/0/Value/FPVector2/X = 0
+KeyValuePairs/0/Value/FPVector2/Y = 0
+KeyValuePairs/0/Value/FPVector3/X = 0
+KeyValuePairs/0/Value/FPVector3/Y = 0
+KeyValuePairs/0/Value/FPVector3/Z = 0
+KeyValuePairs/0/Value/String = ""
+KeyValuePairs/0/Value/AssetRef = 0

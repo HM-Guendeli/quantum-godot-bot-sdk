@@ -32,6 +32,10 @@ In a throwaway copy of this project (nothing here was changed apart from adding 
   It was compiled, not run.
 - Not tested: anything in the editor, saving through real `.tres` files, exports, online.
 
+**Found in M1:** a fourth line-up change was needed in the sample. `CollectorSampleHelpers.SetupAsBot` initialized an HFSM agent
+before the entity had the component, which Bot SDK 3.10 rejects; it runs when a player disconnects or bots fill the room.
+Unity's compiled HFSM and BT assets load from `.tres` and play as designed (30 tests pass, 6 of them on those files).
+
 ---
 
 ## 1. Simulation: verbatim
@@ -98,8 +102,8 @@ against the decompiled compiler:
 **Reference check.** Compile the three imported sample documents and compare every field with Unity's output, matching nodes by
 `CircuitId`. The sample does not use ANY transitions, portals, transition sets or `SharedBT`, so those get hand-written tests.
 
-- Output: `QuantumUser/Resources/DB/CircuitExport/{HFSM,BT,UT,Blackboard,BlackboardInitializer,AIConfig}_Assets/`, one
-  `.tres` per asset. The folder is a project setting.
+- Output: `QuantumUser/Resources/DB/CircuitExport/{HFSM,BT,UT,Blackboard,AIConfig}_Assets/`, one `.tres` per asset: the document's
+  main asset as `<name>.tres`, its nodes in a folder `<name>/`. The folder is a project setting.
 - GUIDs are a hash of document id, node id and role. Recompiling or renaming keeps every reference, and all machines get the
   same result. Unity's own GUID function depends on Unity asset ids and cannot be reproduced.
 - Recompiling removes assets whose nodes are gone, and only files this document created.

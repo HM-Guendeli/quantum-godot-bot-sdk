@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.HFSMState"
+Guid = 2316408116370857058
+CircuitId = "b009dbad-fd4a-4597-b2cf-f06d367e3d1f"
+Label = "DeliverPickup"
+Index = 0
+OnUpdateLinks = PackedInt64Array(681148386088936800)
+OnEnterLinks = PackedInt64Array()
+OnExitLinks = PackedInt64Array(143487255674046810)
+Transitions/count = 1
+Transitions/0/Id = "9696f2d5-bd39-4fe2-904c-20d0d07a5ece"
+Transitions/0/EventKey = 0
+Transitions/0/DecisionLink = 3697188842708161654
+Transitions/0/StateLink = 3564822171973266973
+Transitions/0/TransitionSetLink = 0
+ChildrenLinks = PackedInt64Array()
+ParentLink = 0
+Level = 0

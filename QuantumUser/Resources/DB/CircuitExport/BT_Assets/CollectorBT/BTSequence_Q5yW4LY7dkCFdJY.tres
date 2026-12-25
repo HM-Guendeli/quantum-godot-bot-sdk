@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.BTSequence"
+Guid = 3673180642016512713
+CircuitId = "49c2d6a3-5de6-4629-819e-4ef5bd9455e4"
+Label = "BTSequence"
+Id = 3
+Children = PackedInt64Array(3648985128458284785, 2247443618666522514, 3524743594465211020)
+Services = PackedInt64Array(3754024547664559975)
+TopmostDecorator = 0
+CurrentChildIndex/_index = 3
+IsDynamic = false

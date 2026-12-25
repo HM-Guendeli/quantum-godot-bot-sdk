@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.CheckHasCollectible"
+Guid = 4265971113076451041
+CircuitId = "b2ff28a3-abce-4739-8825-578010bb1250"
+Label = ""
