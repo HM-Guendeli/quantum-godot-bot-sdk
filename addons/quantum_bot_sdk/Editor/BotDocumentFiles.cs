@@ -6,6 +6,7 @@ namespace Quantum.BotSDK.Editor {
   using System.Linq;
   using System.Text.RegularExpressions;
   using Godot;
+  using Quantum.Editor;
   using GDictionary = Godot.Collections.Dictionary;
 
   /// <summary>
@@ -80,6 +81,15 @@ namespace Quantum.BotSDK.Editor {
       }
       GD.Print($"Bot SDK: {xml} imported to {path}: {import.Document.Nodes.Count} nodes, {import.Warnings.Count} warnings.");
       return path;
+    }
+
+    /// <summary>
+    /// Tells the editor about written and removed files, and brings Quantum's asset index up to date, which the game finds
+    /// its assets with. Call it once after importing or compiling.
+    /// </summary>
+    public static bool Refresh() {
+      EditorInterface.Singleton.GetResourceFilesystem().Scan();
+      return QuantumEditorPlugin.RebuildAssetIndex("res://", TresFiles("res://").ToList(), reportSummary: false);
     }
 
     static BotDocument Find(string id, BotDocumentAsset compiled) {

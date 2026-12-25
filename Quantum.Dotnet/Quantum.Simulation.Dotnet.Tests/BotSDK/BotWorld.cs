@@ -3,6 +3,7 @@ namespace Quantum.Tests {
   using System.Collections.Generic;
   using Photon.Deterministic;
   using Quantum.BotSDK;
+  using Quantum.BotSDK.Editor;
   using Quantum.Testing;
 
   /// <summary>
@@ -36,6 +37,9 @@ namespace Quantum.Tests {
       _assets.Add(asset);
       return asset;
     }
+
+    /// <summary>Adds the assets of a compiled document.</summary>
+    public void Add(BotCompilerResult result) => _assets.AddRange(result.Assets.ConvertAll(a => a.Asset));
 
     /// <summary>An action that writes <paramref name="text"/> to <see cref="Log"/>.</summary>
     public AssetRef<AIAction>[] Write(string text) => new AssetRef<AIAction>[] { Add<LogAction>(a => (a.World, a.Text) = (this, text)) };

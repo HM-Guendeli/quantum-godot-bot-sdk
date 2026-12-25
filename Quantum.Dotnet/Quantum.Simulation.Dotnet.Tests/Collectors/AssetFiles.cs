@@ -17,7 +17,7 @@ namespace Quantum.Tests {
   /// with empty entity references only, and throws on anything it does not know.
   /// </summary>
   public static class AssetFiles {
-    sealed class Node {
+    internal sealed class Node {
       public string Value;
       public readonly Dictionary<string, Node> Children = new(StringComparer.Ordinal);
     }
@@ -43,6 +43,7 @@ namespace Quantum.Tests {
         root.Children.Remove("AssetType");
         root.Children.Remove("Guid");
         root.Children.Remove("script");
+        root.Children.Remove("metadata");
         Fill(asset, root);
         return asset;
       } catch (Exception e) {
@@ -50,7 +51,7 @@ namespace Quantum.Tests {
       }
     }
 
-    static Node Parse(string text) {
+    internal static Node Parse(string text) {
       var root = new Node();
       var at = text.IndexOf("[resource]", StringComparison.Ordinal) + "[resource]".Length;
       while (true) {
@@ -81,11 +82,11 @@ namespace Quantum.Tests {
       }
     }
 
-    static Type FindType(string name) {
+    internal static Type FindType(string name) {
       return Assemblies.Select(a => a.GetType(name)).FirstOrDefault(t => t != null) ?? throw new InvalidDataException($"unknown type {name}");
     }
 
-    static void Fill(object target, Node node) {
+    internal static void Fill(object target, Node node) {
       var fields = SerializedFields.Of(target.GetType()).ToDictionary(f => f.Name);
       foreach (var (name, child) in node.Children) {
         if (name == "__type") {
@@ -181,7 +182,7 @@ namespace Quantum.Tests {
 
     static long Integer(string text) => long.Parse(text, CultureInfo.InvariantCulture);
 
-    static string Text(string quoted) {
+    internal static string Text(string quoted) {
       var result = new StringBuilder();
       for (var i = 1; i < quoted.Length - 1; ++i) {
         result.Append(quoted[i] == '\\' ? quoted[++i] switch { 'n' => '\n', 't' => '\t', var c => c } : quoted[i]);

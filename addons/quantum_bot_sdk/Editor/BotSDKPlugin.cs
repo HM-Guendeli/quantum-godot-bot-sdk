@@ -81,8 +81,7 @@ namespace Quantum.BotSDK.Editor {
       if (_arguments.Contains(CompileArgument)) {
         passed &= Compile(BotDocumentFiles.List());
       }
-      EditorInterface.Singleton.GetResourceFilesystem().Scan();
-      return passed;
+      return passed & BotDocumentFiles.Refresh();
     }
 
     void PickDocuments() {
@@ -104,12 +103,12 @@ namespace Quantum.BotSDK.Editor {
       var folder = EditorInterface.Singleton.GetCurrentDirectory();
       var imported = files.Select(f => BotDocumentFiles.Import(f, folder)).Where(f => f != null).ToList();
       Compile(imported);
-      EditorInterface.Singleton.GetResourceFilesystem().Scan();
+      BotDocumentFiles.Refresh();
     }
 
     void CompileAll() {
       Compile(BotDocumentFiles.List());
-      EditorInterface.Singleton.GetResourceFilesystem().Scan();
+      BotDocumentFiles.Refresh();
     }
 
     static bool Compile(List<string> documents) {
