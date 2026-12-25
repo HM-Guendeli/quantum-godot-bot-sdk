@@ -24,6 +24,9 @@ namespace Quantum.BotSDK.Editor {
       OpenRank,
       OpenCommitment,
       OpenCurves,
+      Comment,
+      TakeOut,
+      EditText,
     }
 
     readonly PopupMenu _menu = new();
@@ -53,6 +56,7 @@ namespace Quantum.BotSDK.Editor {
       // Considerations are large, and it matters to see which one of them runs.
       ZoomMin = 0.08f;
       SetupTree();
+      SetupNotes();
       foreach (var kind in Enum.GetValues<BotSlotKind>().Where(k => k != BotSlotKind.Flow)) {
         // "Right" as in the right end of the line, which is at the input. "Left" would tear lines off outputs.
         AddValidRightDisconnectType((int)kind);
@@ -71,10 +75,10 @@ namespace Quantum.BotSDK.Editor {
       CopyNodesRequest += CopySelected;
       CutNodesRequest += () => {
         CopySelected();
-        DeleteItems(SelectedNodes());
+        DeleteItems(SelectedItems());
       };
       PasteNodesRequest += () => Paste(GetLocalMousePosition());
-      DuplicateNodesRequest += () => Duplicate(SelectedNodes());
+      DuplicateNodesRequest += () => Duplicate(SelectedItems());
       NodeSelected += node => {
         if (!_isBuilding) {
           ClearTransition();
@@ -94,10 +98,11 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Shows a graph as the document has it now. The selection stays.</summary>
     public void Rebuild(IReadOnlyDictionary<string, string> errors) {
-      var selected = GraphNodes.Where(n => n.Selected).Select(n => n.Name.ToString()).ToHashSet();
+      var elements = GetChildren().OfType<GraphElement>().ToList();
+      var selected = elements.Where(n => n.Selected).Select(n => n.Name.ToString()).ToHashSet();
       ClearConnections();
       _treeNodes.Clear();
-      foreach (var node in GraphNodes.ToList()) {
+      foreach (var node in elements) {
         RemoveChild(node);
         node.QueueFree();
       }
@@ -114,6 +119,7 @@ namespace Quantum.BotSDK.Editor {
       foreach (var item in Document.Nodes.Where(n => n.Graph == _editor.Graph && n is not TransitionNode)) {
         AddGraphNode(item, false, errors, selected);
       }
+      AddNotes(selected);
       _isBuilding = false;
       ConnectAll();
     }
@@ -177,14 +183,15 @@ namespace Quantum.BotSDK.Editor {
     }
 
     public void SelectOnly(IReadOnlyCollection<string> ids) {
-      foreach (var node in GraphNodes) {
+      foreach (var node in GetChildren().OfType<GraphElement>()) {
         node.Selected = ids.Contains(node.Name.ToString());
       }
     }
 
     /// <summary>Moves the view to the middle of the graph.</summary>
     public void Center() {
-      var nodes = GraphNodes.ToList();
+      // Without the frames: they get their sizes last.
+      var nodes = GetChildren().OfType<GraphNode>().ToList();
       if (nodes.Count == 0) {
         ScrollOffset = -Size / 2;
         return;
@@ -313,6 +320,15 @@ namespace Quantum.BotSDK.Editor {
       });
     }
 
+    /// <summary>Lets the user pick a node of the document and shows it.</summary>
+    public void FindNode() {
+      if (Document != null) {
+        var width = 420 * _scale;
+        _search.Open(PopupPosition(new Vector2((Size.X - width) / 2, 40 * _scale)), BotFinder.All(Document, _editor.TitleOf), choice => _editor.ShowItem(choice.Create().Id),
+          BotFinder.Search, "Name, class, node id or asset GUID", width);
+      }
+    }
+
     /// <summary>The same for a link that ends in an empty place: the picked node is linked.</summary>
     void AddLinked(StringName name, long port, bool isOutput, Vector2 position) {
       var (other, slot) = Port(name, port, isOutput);
@@ -379,7 +395,13 @@ namespace Quantum.BotSDK.Editor {
     void SaveMoves() {
       var graph = _editor.Graph;
       var moves = GraphNodes.Select(n => (Id: n.Name.ToString(), n.IsEntry, At: (Vector2I)(n.PositionOffset / _scale).Round())).ToList();
+      var notes = NoteElements.OfType<GraphNode>().Select(n => (Id: n.Name.ToString(), At: (Vector2I)(n.PositionOffset / _scale).Round())).ToList();
       _editor.Edit("Move nodes", d => {
+        foreach (var (id, at) in notes) {
+          if (BotNotes.Find(d, id) is { } note) {
+            (note.X, note.Y) = (at.X, at.Y);
+          }
+        }
         foreach (var (id, isEntry, at) in moves) {
           if (isEntry) {
             BotEdits.SetEntry(d.FindNode(id), graph, at.X, at.Y);
@@ -402,7 +424,7 @@ namespace Quantum.BotSDK.Editor {
     }
 
     void CopySelected() {
-      if (SelectedNodes() is { Count: > 0 } selected) {
+      if (SelectedItems() is { Count: > 0 } selected) {
         _clipboard = BotEdits.Copy(Document, selected);
       }
     }
@@ -416,7 +438,8 @@ namespace Quantum.BotSDK.Editor {
         return;
       }
       var at = new Rect2(Vector2.Zero, Size).HasPoint(position) ? ToDocument(position) : ToDocument(Size / 2);
-      var top = _clipboard.Nodes.Where(n => n.Graph == BotGraphs.Root && n is not TransitionNode).ToList();
+      var top = _clipboard.Nodes.Where(n => n.Graph == BotGraphs.Root && n is not TransitionNode).Select(n => (n.X, n.Y))
+        .Concat(_clipboard.Notes.Where(n => n.Graph == BotGraphs.Root && !BotNotes.IsFrame(n)).Select(n => (n.X, n.Y))).ToList();
       Insert("Paste nodes", _clipboard, at.X - top.Min(n => n.X), at.Y - top.Min(n => n.Y));
     }
 
@@ -455,6 +478,10 @@ namespace Quantum.BotSDK.Editor {
         return;
       }
       if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } mouse) {
+        if (GetChildren().OfType<GraphNode>().Any(n => n.GetRect().HasPoint(mouse.Position))) {
+          // Nodes hand their clicks on to here. A line behind a node must not take them.
+          return;
+        }
         var transition = TransitionAt(mouse.Position);
         if (transition == null) {
           ClearTransition();
@@ -468,7 +495,7 @@ namespace Quantum.BotSDK.Editor {
           _editor.Open(transition);
         }
       } else if (@event is InputEventKey { Pressed: true, Echo: false } key) {
-        var target = SelectedTransition.Length > 0 ? SelectedTransition : SelectedNodes().FirstOrDefault();
+        var target = SelectedTransition.Length > 0 ? SelectedTransition : SelectedNodes().FirstOrDefault() ?? NoteElements.FirstOrDefault(e => e.Selected)?.Name;
         switch (key.Keycode) {
           case Key.F2 when target != null:
             AcceptEvent();
@@ -477,6 +504,14 @@ namespace Quantum.BotSDK.Editor {
           case Key.Enter or Key.KpEnter when target != null:
             AcceptEvent();
             Run(Command.Open, target);
+            break;
+          case Key.F when key.IsCommandOrControlPressed():
+            AcceptEvent();
+            FindNode();
+            break;
+          case Key.C when key.GetModifiersMask() == 0:
+            AcceptEvent();
+            AddComment(GetLocalMousePosition());
             break;
           case Key.Space:
             AcceptEvent();
@@ -531,6 +566,11 @@ namespace Quantum.BotSDK.Editor {
       if (_menu.ItemCount > 0) {
         _menu.AddSeparator();
       }
+      _menu.AddItem("Add Comment...", (int)Command.Comment);
+      if (BotNotes.FrameOf(Document, _editor.Graph, item.Id) != null) {
+        _menu.AddItem("Take out of Comment", (int)Command.TakeOut);
+      }
+      _menu.AddSeparator();
       _menu.AddItem("Copy", (int)Command.Copy);
       _menu.AddItem("Duplicate", (int)Command.Duplicate);
       _menu.AddItem("Delete", (int)Command.Delete);
@@ -555,6 +595,10 @@ namespace Quantum.BotSDK.Editor {
     }
 
     void Run(Command command, string id) {
+      if (FindNote(id) is { } note) {
+        RunForNote(command, note);
+        return;
+      }
       if (Document?.FindNode(id) is not { } item) {
         return;
       }
@@ -615,6 +659,12 @@ namespace Quantum.BotSDK.Editor {
               node.Muted = muted;
             }
           });
+          break;
+        case Command.Comment:
+          AddComment(GetLocalMousePosition());
+          break;
+        case Command.TakeOut:
+          _editor.Edit("Take out of comment", d => BotNotes.TakeOut(d, _editor.Graph, all));
           break;
         case Command.Copy:
           CopySelected();

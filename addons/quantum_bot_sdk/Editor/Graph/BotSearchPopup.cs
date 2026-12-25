@@ -15,6 +15,7 @@ namespace Quantum.BotSDK.Editor {
     /// <summary>The choices in the tree, by the index stored in its items.</summary>
     List<BotNodeChoice> _shown = new();
     Action<BotNodeChoice> _picked;
+    Func<IEnumerable<BotNodeChoice>, string, List<BotNodeChoice>> _find = BotNodeChoice.Search;
 
     public BotSearchPopup() {
       var box = new VBoxContainer();
@@ -32,12 +33,16 @@ namespace Quantum.BotSDK.Editor {
       };
     }
 
-    public void Open(Vector2I position, List<BotNodeChoice> choices, Action<BotNodeChoice> picked) {
+    /// <param name="find">How to search. By name when it is left out.</param>
+    public void Open(Vector2I position, List<BotNodeChoice> choices, Action<BotNodeChoice> picked, Func<IEnumerable<BotNodeChoice>, string, List<BotNodeChoice>> find = null,
+      string hint = "Search nodes", float width = 0) {
+      _find = find ?? BotNodeChoice.Search;
+      _text.PlaceholderText = hint;
       _choices = choices;
       _picked = picked;
       _text.Text = "";
       Fill();
-      Popup(new Rect2I(position, (Vector2I)(new Vector2(300, 380) * EditorInterface.Singleton.GetEditorScale())));
+      Popup(new Rect2I(position, (Vector2I)new Vector2(Mathf.Max(width, 300 * EditorInterface.Singleton.GetEditorScale()), 380 * EditorInterface.Singleton.GetEditorScale())));
       _text.GrabFocus();
     }
 
@@ -45,7 +50,7 @@ namespace Quantum.BotSDK.Editor {
       _tree.Clear();
       var root = _tree.CreateItem();
       var isSearch = _text.Text.Trim().Length > 0;
-      _shown = isSearch ? BotNodeChoice.Search(_choices, _text.Text) : _choices;
+      _shown = isSearch ? _find(_choices, _text.Text) : _choices;
       var categories = new Dictionary<string, TreeItem>();
       for (var i = 0; i < _shown.Count; ++i) {
         var choice = _shown[i];

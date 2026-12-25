@@ -132,6 +132,13 @@ namespace Quantum.BotSDK.Editor {
       return id.Success ? FindAsset(id.Groups[1].Value)?.ResourcePath : null;
     }
 
+    /// <summary>The Quantum asset with a GUID, from its file, or null.</summary>
+    public static QuantumAsset LoadAsset(long guid) {
+      var line = $"\nGuid = {guid}\n";
+      return guid == 0 ? null : TresFiles("res://").Where(f => Godot.FileAccess.GetFileAsString(f).Contains(line, StringComparison.Ordinal))
+        .Select(f => ResourceLoader.Load(f)).OfType<QuantumAsset>().FirstOrDefault();
+    }
+
     static (int Written, int Removed) Write(BotDocument document, BotCompilerResult result) {
       var folder = OutputFolder;
       var files = result.Assets.ToDictionary(a => PathOf(folder, a, result), a => a.Asset);

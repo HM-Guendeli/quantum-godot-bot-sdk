@@ -116,7 +116,7 @@ namespace Quantum.BotSDK.Editor {
     }
 
     /// <summary>
-    /// Deletes nodes with everything inside them, their links and their transitions. The root of a tree stays. When a default state goes, the first
+    /// Deletes nodes with everything inside them, their links and their transitions, and comments. The root of a tree stays. When a default state goes, the first
     /// state left in its graph takes its place.
     /// </summary>
     public static void Delete(BotDocument document, IEnumerable<string> ids) {
@@ -139,7 +139,7 @@ namespace Quantum.BotSDK.Editor {
           document.Notes.Remove(note);
         }
       }
-      document.Notes.RemoveAll(n => gone.Contains(Owner(n.Graph)));
+      document.Notes.RemoveAll(n => gone.Contains(n.Id) || gone.Contains(Owner(n.Graph)));
       foreach (var graph in graphs) {
         if (States(document, graph).FirstOrDefault(s => !s.Muted) is { } next) {
           next.IsDefault = true;
@@ -205,8 +205,8 @@ namespace Quantum.BotSDK.Editor {
     // ---- copies ----
 
     /// <summary>
-    /// A document with copies of nodes, everything inside them, the links and transitions between them, and the variables
-    /// they use. The ids are still the old ones.
+    /// A document with copies of nodes and sticky notes, everything inside them, the links and transitions between them, the
+    /// frames around them and the variables they use. The ids are still the old ones.
     /// </summary>
     public static BotDocument Copy(BotDocument document, IEnumerable<string> ids) {
       var top = ids.Where(id => document.FindNode(id) is not RootNode).ToHashSet();
@@ -219,7 +219,7 @@ namespace Quantum.BotSDK.Editor {
         node.Graph = BotGraphs.Root;
       }
       copy.Links.AddRange(document.Links.Where(l => all.Contains(l.From) && all.Contains(l.To)).Select(Clone));
-      copy.Notes.AddRange(document.Notes.Where(n => all.Contains(Owner(n.Graph)) || (n.Nodes.Length > 0 && n.Nodes.All(all.Contains))).Select(Clone));
+      copy.Notes.AddRange(document.Notes.Where(n => all.Contains(Owner(n.Graph)) || (BotNotes.IsFrame(n) ? n.Nodes.All(all.Contains) : top.Contains(n.Id))).Select(Clone));
       foreach (var note in copy.Notes.Where(n => !all.Contains(Owner(n.Graph)))) {
         note.Graph = BotGraphs.Root;
       }
@@ -230,11 +230,11 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>
     /// Adds what <see cref="Copy"/> took to a graph, under new ids. In another document, a variable of the same name and
-    /// scope is used when there is one. Returns the ids of the new nodes in <paramref name="graph"/>.
+    /// scope is used when there is one. Returns the ids of the new nodes and sticky notes in <paramref name="graph"/>.
     /// </summary>
     public static List<string> Paste(BotDocument document, BotDocument source, string graph, int dx, int dy) {
       // A copy of the copy: it can be pasted again.
-      var copy = Copy(source, source.Nodes.Where(n => n.Graph == BotGraphs.Root).Select(n => n.Id));
+      var copy = Copy(source, source.Nodes.Where(n => n.Graph == BotGraphs.Root).Select(n => n.Id).Concat(source.Notes.Where(n => n.Graph == BotGraphs.Root).Select(n => n.Id)));
       var ids = copy.Nodes.ToDictionary(n => n.Id, _ => BotDocument.NewId());
       string New(string id) => id != null && ids.TryGetValue(id, out var renewed) ? renewed : id;
       string NewGraph(string old) => old == BotGraphs.Root ? graph : New(Owner(old)) + old[Owner(old).Length..];
@@ -276,8 +276,13 @@ namespace Quantum.BotSDK.Editor {
         document.Links.Add(link);
       }
       foreach (var note in copy.Notes) {
+        var isTop = note.Graph == BotGraphs.Root && !BotNotes.IsFrame(note);
         (note.Id, note.Graph, note.Nodes) = (BotDocument.NewId(), NewGraph(note.Graph), note.Nodes.Select(New).ToArray());
         document.Notes.Add(note);
+        if (isTop) {
+          (note.X, note.Y) = (note.X + dx, note.Y + dy);
+          pasted.Add(note.Id);
+        }
       }
       return pasted;
     }

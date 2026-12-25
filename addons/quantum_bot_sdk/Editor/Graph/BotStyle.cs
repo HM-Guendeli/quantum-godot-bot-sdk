@@ -22,6 +22,10 @@ namespace Quantum.BotSDK.Editor {
     public static readonly Color CurveLine = new("9be564");
     public static readonly Color Missing = new("9b2c2c");
 
+    public static readonly Color Comment = new("5d7f6e80");
+    public static readonly Color CommentText = new("b9d8c8");
+    public static readonly Color Sticky = new("9a7d2e");
+
     public static readonly Color FlowPort = new("d8dee9");
     public static readonly Color OpenPort = new("7a8290");
     public static readonly Color Muted = new("4a4f59");

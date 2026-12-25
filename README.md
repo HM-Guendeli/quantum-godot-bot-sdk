@@ -1,8 +1,8 @@
 # Quantum Bot SDK for Godot
 
 A port of Photon's **Quantum Bot SDK 3.10.6** (HFSM, behaviour trees and utility theory) from Unity to Godot 4.8 (.NET) with
-the Quantum Godot addon 3.1.1. Work in progress: the simulation runs, and AI documents are
-imported from Unity, edited in a visual editor, compiled and debugged in the running game. The plan is in `BOT_SDK_PORT_PLAN.md`.
+the Quantum Godot addon 3.1.1. AI documents are made in a visual editor or imported from Unity, compiled to Quantum assets and
+debugged in the running game. What was ported and how is in `BOT_SDK_PORT_PLAN.md`.
 
 | Folder | Content |
 |---|---|
@@ -40,9 +40,20 @@ Double-click a document in the FileSystem dock, or open the **Bot SDK** screen b
 - Utility theory: the agent runs the consideration with the best score, then the best one nested in it. The buttons on a consideration
   open its actions, rank, commitment and response curves; a double-click opens the curves. In a curve, double-click adds a key, dragging
   moves it, the grips of the selected key set its slope (with Shift only on one side), and the right-click menu has shapes and presets.
+- Comments: **Comment** or the C key puts a frame with a text around the selected nodes; without a selection it adds a sticky note. A frame moves
+  its nodes along. Drop a node on a frame to put it in; the node's right-click menu takes it out. Double-click a comment to change its text.
+- **Find** or Ctrl/Cmd+F on the canvas lists the nodes of all graphs of the document. Search by name, class, node id or asset GUID.
+- Undo and redo work as everywhere in Godot. The **History** dock lists the steps; click one to go back to it.
 - The tree on the left has the states, tree nodes or considerations and the events, blackboard entries, constants and config values. Drag one onto the canvas
   to use it. Select it to edit it in the inspector.
 - **Compile** saves and writes the Quantum assets. Click an error to go to its node.
+
+### Values per bot
+
+A document with config values compiles to a default `AIConfig`. For other values, create a Quantum asset of the type `Quantum.AIConfig`, pick the default as its
+**Default Config** and press **Update Config**; the inspector then shows the values by name. Press it again when the document has got other config
+values: it adds the new ones, removes the old ones and keeps yours. **Reset to Default** takes over all values. Give the asset to the
+agent's `Config`.
 
 ### Watch a running bot
 
@@ -75,6 +86,12 @@ release exports.
 - The order of the nodes in the file matters between transitions of the same priority: the first one wins. An import keeps Unity's.
 - From a script: `godot --headless --editor --path . -- --bot-import=<file.xml> --bot-folder=res://<folder> --bot-compile`.
   The exit code is 1 after an error.
+
+## Online and export
+
+- Put your Quantum 3 AppId in the environment variable `QUANTUM_APP_ID`, not into a file of the repository. Then start several instances with
+  `-- --quantum-online --quantum-room=<name>`.
+- In an export preset, export **all resources**: Quantum finds its assets by GUID, which Godot does not see as a dependency.
 
 Tests: `cd Quantum.Dotnet/Quantum.Simulation.Dotnet.Tests && dotnet run`
 

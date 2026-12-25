@@ -33,6 +33,7 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Stays across an assembly reload, with what it knows of the running games.</summary>
     BotDebugger _debugger;
+    BotInspectorPlugin _inspectors;
 
     /// <summary>What the graph editor showed, across an assembly reload. Godot keeps the documents themselves.</summary>
     BotDocumentAsset _reloadDocument;
@@ -60,6 +61,8 @@ namespace Quantum.BotSDK.Editor {
       if (!ProjectSettings.HasSetting($"autoload/{RuntimeAutoload}")) {
         AddAutoloadSingleton(RuntimeAutoload, RuntimeAutoloadPath);
       }
+      _inspectors = new BotInspectorPlugin();
+      AddInspectorPlugin(_inspectors);
       CreateEditor();
       AddToolMenuItem(ImportItem, Callable.From(PickDocuments));
       AddToolMenuItem(CompileItem, Callable.From(CompileAll));
@@ -73,6 +76,8 @@ namespace Quantum.BotSDK.Editor {
       RemoveEditor();
       RemoveDebuggerPlugin(_debugger);
       _debugger = null;
+      RemoveInspectorPlugin(_inspectors);
+      _inspectors = null;
       RemoveToolMenuItem(ImportItem);
       RemoveToolMenuItem(CompileItem);
       _files?.QueueFree();

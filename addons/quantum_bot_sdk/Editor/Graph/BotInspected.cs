@@ -7,7 +7,7 @@ namespace Quantum.BotSDK.Editor {
   using GDictionary = Godot.Collections.Dictionary;
 
   /// <summary>
-  /// A node or variable of a document as an object with properties, for the inspector and for the value fields on the nodes.
+  /// A node, variable or comment of a document as an object with properties, for the inspector and for the value fields on the nodes.
   /// It finds its item by id, so it stays valid when an undo replaces the items.
   /// </summary>
   [Tool]
@@ -31,7 +31,7 @@ namespace Quantum.BotSDK.Editor {
 
     public BotDocumentAsset Asset => _asset;
 
-    BotItem Item => (BotItem)_asset?.Document.FindNode(_id) ?? _asset?.Document.FindVariable(_id);
+    BotItem Item => _asset == null ? null : (BotItem)_asset.Document.FindNode(_id) ?? (BotItem)_asset.Document.FindVariable(_id) ?? BotNotes.Find(_asset.Document, _id);
 
     /// <summary>A property as Godot sees it, and where its value is.</summary>
     readonly record struct Entry(GDictionary Info, object Target, string Path);
@@ -98,6 +98,11 @@ namespace Quantum.BotSDK.Editor {
           return Codec(consideration, n => n is nameof(BotNode.Name) or nameof(ConsiderationNode.BaseScore) or nameof(ConsiderationNode.Cooldown)
             or nameof(ConsiderationNode.CooldownCancelsMomentum) or nameof(ConsiderationNode.MomentumAmount) or nameof(ConsiderationNode.MomentumDecay)
             or nameof(ConsiderationNode.UseNestedMomentum) ? n : null);
+        case BotNote note:
+          return Codec(note, n => n == nameof(BotNote.Text) ? n : null).Select(e => {
+            e.Info["hint"] = (int)PropertyHint.MultilineText;
+            return e;
+          });
         case { } item:
           return Codec(item, n => n == nameof(BotNode.Name) ? n : null);
         default:

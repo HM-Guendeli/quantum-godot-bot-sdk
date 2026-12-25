@@ -20,6 +20,8 @@ namespace Quantum.BotSDK.Editor {
     readonly ItemList _messages = new() { Visible = false, CustomMinimumSize = new Vector2(0, 110) };
     readonly ConfirmationDialog _nameDialog = new() { Title = "Rename" };
     readonly LineEdit _nameText = new();
+    readonly ConfirmationDialog _textDialog = new() { Title = "Comment" };
+    readonly TextEdit _text = new() { WrapMode = TextEdit.LineWrappingMode.Boundary };
     readonly VSplitContainer _side = new();
     readonly BotOutline _outline = new();
 
@@ -43,6 +45,7 @@ namespace Quantum.BotSDK.Editor {
     /// <summary>The order of the open tree, as of the last refresh.</summary>
     Dictionary<string, int> _order = new();
     Action<string> _named;
+    Action<string> _written;
     BotInspected _inspected;
     string[] _selectWhenReady = Array.Empty<string>();
     int _restores;
@@ -84,6 +87,8 @@ namespace Quantum.BotSDK.Editor {
       bar.AddChild(ToolButton("Save", "Save the changed documents. Godot's Save does it too.", () => SaveAll()));
       bar.AddChild(new VSeparator());
       bar.AddChild(ToolButton("Add Node", "Also: right-click or Space on the canvas", () => Canvas.AddNode(Canvas.Size / 2)));
+      bar.AddChild(ToolButton("Comment", "Put a frame with a text around the selected nodes, or a sticky note on the canvas. Also: C on the canvas", () => Canvas.AddComment(Canvas.Size / 2)));
+      bar.AddChild(ToolButton("Find", "Find a node of this document. Also: Ctrl/Cmd+F on the canvas", () => Canvas.FindNode()));
       bar.AddChild(ToolButton("Center", "Show the whole graph", () => Canvas.Center()));
       bar.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
       bar.AddChild(ToolButton("Compile", "Save this document and write its Quantum assets", () => {
@@ -122,6 +127,13 @@ namespace Quantum.BotSDK.Editor {
         }
       };
       AddChild(_nameDialog);
+      _textDialog.AddChild(_text);
+      _textDialog.Confirmed += () => {
+        if (_text.Text.Trim() is { Length: > 0 } text) {
+          _written?.Invoke(text);
+        }
+      };
+      AddChild(_textDialog);
 
       _documents.AboutToPopup += FillDocuments;
       _documents.GetPopup().IndexPressed += index => OpenDocument(_paths[(int)index]);
@@ -491,6 +503,15 @@ namespace Quantum.BotSDK.Editor {
       _nameText.SelectAll();
     }
 
+    /// <summary>The same for a text of several lines.</summary>
+    public void AskText(string text, Action<string> written) {
+      _written = written;
+      _text.Text = text;
+      _textDialog.PopupCentered((Vector2I)(new Vector2(380, 180) * EditorInterface.Singleton.GetEditorScale()));
+      _text.GrabFocus();
+      _text.SelectAll();
+    }
+
     public void Toast(string text) => EditorInterface.Singleton.GetEditorToaster().PushToast(text, EditorToaster.Severity.Warning);
 
     // ---- texts ----
@@ -503,6 +524,9 @@ namespace Quantum.BotSDK.Editor {
         _ => "?",
       };
     }
+
+    /// <summary>The name of a node on its own, as the finder shows it.</summary>
+    public string TitleOf(BotNode node) => node is TransitionNode transition ? $"{NameOf(transition.From)} → {NameOf(transition.To)}: {Describe(transition)}" : NameOf(node.Id);
 
     /// <summary>What a transition shows on its state: its name, or its event and decision when nobody named it.</summary>
     public string Describe(TransitionNode transition) {

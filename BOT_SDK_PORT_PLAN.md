@@ -200,7 +200,6 @@ What it showed:
   changes.
 - The screen is an `EditorDock`, new in Godot 4.8, and can be a window of its own.
 - Documents have an order (see M2), but the editor does not show or change it: at equal priority the older transition wins.
-- Comments and notes are kept and copied, but not drawn before M7.
 
 **M4 is done**: the same with `CollectorBT`, drawn from top to bottom as in Unity. What it showed:
 
@@ -224,10 +223,19 @@ What it showed:
 - The editor asks about ten times a second and the game answers once, as the State Inspector does. The game only records the picked agent.
 - The states of tree nodes, the current state and the cooldowns are read from the verified frame, so an agent can be picked at any time. Only what
   the frame does not hold comes from the debug events: last transitions, aborts, checks, ranks, scores and curve inputs.
-- Events of predicted frames are dropped, so a rollback cannot show something that did not happen. To be tried with two clients in M7.
+- Events of predicted frames are dropped, so a rollback cannot show something that did not happen. Tried in M7 with two clients.
 - Differs from Unity: a tree that ends in each frame keeps showing its last results, where Unity shows nothing, and considerations that a
   decision did not look at show no old numbers.
 - Not ported: Unity's debug points, which pause the game when an agent reaches a node.
+
+**M7 is done**: an exported release build and two clients run the bots of both samples with equal checksums. What it showed:
+
+- Checked on one Mac over Photon's cloud, with random input from both players: 2078 verified frames of the Collectors and 2228 of the Spellcaster were
+  equal, while about 2000 frames per client had been predicted wrongly and were simulated again.
+- Comments are Godot's `GraphFrame`. Its title has one line, so the text is drawn above the frame.
+- There is no history panel of our own: Godot's History dock lists the steps of the documents.
+- A transition's line behind a node took the clicks on that node.
+- Not checked: different platforms or computers in one room, and exports for Windows and Linux.
 
 ## Risks
 
