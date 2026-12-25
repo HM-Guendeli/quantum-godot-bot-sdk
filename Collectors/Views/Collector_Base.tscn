@@ -45,4 +45,4 @@ PhysicsBody2D/Config/Value = 116
 PhysicsBody2D/Mass = 65536
 PhysicsBody2D/Drag = 32768
 PhysicsBody2D/AngularDrag = 32768
-PhysicsCallbacks2D/CallbackFlags/Value = 1152
+PhysicsCallbacks2D/CallbackFlags/Value = 576

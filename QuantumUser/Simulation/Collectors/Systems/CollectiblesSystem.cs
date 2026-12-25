@@ -4,7 +4,7 @@ using UnityEngine.Scripting;
 namespace Quantum
 {
   [Preserve]
-  public unsafe class CollectibleSystem : SystemSignalsOnly, ISignalOnTriggerEnter2D
+  public unsafe class CollectibleSystem : SystemSignalsOnly, ISignalOnTrigger2D
   {
     private const int COLLECTIBLES_COUNT = 16;
 
@@ -21,7 +21,9 @@ namespace Quantum
       }
     }
 
-    public void OnTriggerEnter2D(Frame frame, TriggerInfo2D info)
+    // Quantum Godot: the sample used OnTriggerEnter2D. A collector that already touched a jewel when it wanted one, or the box
+    // when it picked one up, got no new enter event and stood still forever. The prototypes' CallbackFlags changed with it.
+    public void OnTrigger2D(Frame frame, TriggerInfo2D info)
     {
       var collector = frame.Unsafe.GetPointer<Collector>(info.Entity);
 

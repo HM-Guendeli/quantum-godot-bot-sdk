@@ -81,6 +81,22 @@ namespace Quantum.Tests {
       Assert.That(ticks, Is.EqualTo(2 * Fps).Within(2), "the break lasts the two seconds of the config default");
     }
 
+    /// <summary>
+    /// Seed 0 is the level's: the bot picks up a jewel while it touches the box. With seeds 10 and 34 it touches the next jewel
+    /// while it still carries one. Both left it standing still when the sample only listened to trigger enter.
+    /// </summary>
+    [TestCase(0)]
+    [TestCase(10)]
+    [TestCase(34)]
+    public void HfsmBotNeverGetsStuckInATrigger(int seed) {
+      using var emulator = Create(c => c.Seed = seed, HfsmBot);
+      emulator.Step(1);
+      var bot = Agent<HFSMAgent>(emulator.Frame);
+      Run(emulator, bot, 60, (f, _) => f.ComponentCount<Collectible>() == 0 && !f.Get<Collector>(bot).HasCollectible);
+      Assert.That(emulator.Frame.ComponentCount<Collectible>(), Is.Zero);
+      Assert.That(!emulator.Frame.Get<Collector>(bot).HasCollectible, "the last one is delivered");
+    }
+
     [Test]
     public void BtBotDeliversEveryCollectible() {
       using var emulator = Create(null, BtBot);

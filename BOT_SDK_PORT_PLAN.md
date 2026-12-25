@@ -34,7 +34,9 @@ In a throwaway copy of this project (nothing here was changed apart from adding 
 
 **Found in M1:** a fourth line-up change was needed in the sample. `CollectorSampleHelpers.SetupAsBot` initialized an HFSM agent
 before the entity had the component, which Bot SDK 3.10 rejects; it runs when a player disconnects or bots fill the room.
-Unity's compiled HFSM and BT assets load from `.tres` and play as designed (30 tests pass, 6 of them on those files).
+A fifth one fixes a bug of the sample: it only listened to trigger enter, so a collector that already touched the box or a jewel
+could stand still forever (6 of 80 test games, and always the HFSM bot in the level, whose seed is fixed).
+Unity's compiled HFSM and BT assets load from `.tres` and play as designed (33 tests pass, 9 of them on those files).
 
 ---
 
