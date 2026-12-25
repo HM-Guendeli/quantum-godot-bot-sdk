@@ -42,6 +42,13 @@ namespace Quantum.BotSDK.Editor {
         .Where(n => n.Graph == node.Id + BotGraphs.Curves && n.Asset is ResponseCurve && !n.Muted)
         .Select(n => new ResponseCurvePack { ResponseCurveRef = Main.Functions[n.Id] }).ToArray();
 
+      foreach (var curve in Main.Nodes.OfType<AssetNode>().Where(n => n.Graph == node.Id + BotGraphs.Curves && !n.Muted)) {
+        if (curve.Asset is ResponseCurve { Curve.Keys: { Length: > 0 } keys } && keys[^1].Time == 0) {
+          // The simulation divides by the end of the curve.
+          Main.Error(curve, "its curve must not end at 0");
+        }
+      }
+
       var nested = new List<AssetRef<Consideration>>();
       foreach (var next in Main.Targets(node, BotSlots.Next)) {
         if (next is not ConsiderationNode child) {

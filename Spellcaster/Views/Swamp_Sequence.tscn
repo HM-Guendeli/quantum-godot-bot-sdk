@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/QuantumEntityView.cs" id="1"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3"]
+
+[sub_resource type="Resource" id="Components"]
+script = ExtResource("3")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.SpeedSpellPrototype"
+Components/0/SpellType/Value = 3
+Components/0/SpeedMultiplier = 32768
+Components/0/MultiplierDuration = 65536
+Components/0/TTL = 196608
+
+[sub_resource type="StandardMaterial3D" id="BodyColor"]
+transparency = 1
+albedo_color = Color(0.35, 0.45, 0.15, 0.6)
+
+[sub_resource type="BoxMesh" id="BodyMesh"]
+material = SubResource("BodyColor")
+size = Vector3(4, 0.5, 4)
+
+[node name="Swamp_Sequence" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("BodyMesh")
+cast_shadow = 0
+
+[node name="View" type="Node" parent="."]
+script = ExtResource("1")
+ViewGuid = 2181312663674012159
+
+[node name="Prototype" type="Node" parent="."]
+script = ExtResource("2")
+Components = SubResource("Components")
+PrototypeGuid = 1519664452587442675
+PhysicsCollider3D/ShapeConfig/ShapeType = 2
+PhysicsCollider3D/ShapeConfig/BoxExtents/X = 131072
+PhysicsCollider3D/ShapeConfig/BoxExtents/Y = 16384
+PhysicsCollider3D/ShapeConfig/BoxExtents/Z = 131072
+PhysicsCollider3D/ShapeConfig/CompoundShapes/count = 0
+PhysicsCollider3D/Layer = 0
+PhysicsCollider3D/IsTrigger = true
+PhysicsCallbacks3D/CallbackFlags/Value = 64

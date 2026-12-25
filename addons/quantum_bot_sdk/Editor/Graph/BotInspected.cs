@@ -94,6 +94,10 @@ namespace Quantum.BotSDK.Editor {
           return Codec(node, n => n is nameof(BotNode.Name) or nameof(AssetNode.Caption) ? n : null).Concat(FieldEntries(asset));
         case TransitionNode transition:
           return Codec(transition, n => n is nameof(BotNode.Name) or nameof(TransitionNode.Priority) ? n : null);
+        case ConsiderationNode consideration:
+          return Codec(consideration, n => n is nameof(BotNode.Name) or nameof(ConsiderationNode.BaseScore) or nameof(ConsiderationNode.Cooldown)
+            or nameof(ConsiderationNode.CooldownCancelsMomentum) or nameof(ConsiderationNode.MomentumAmount) or nameof(ConsiderationNode.MomentumDecay)
+            or nameof(ConsiderationNode.UseNestedMomentum) ? n : null);
         case { } item:
           return Codec(item, n => n == nameof(BotNode.Name) ? n : null);
         default:

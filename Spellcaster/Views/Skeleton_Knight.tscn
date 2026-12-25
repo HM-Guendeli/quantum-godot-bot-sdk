@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Spellcaster/Views/EnemyView.cs" id="1"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3"]
+
+[sub_resource type="Resource" id="Components"]
+script = ExtResource("3")
+Components/count = 4
+Components/0/__type = "Quantum.Prototypes.CharacterController3DPrototype"
+Components/0/Config = 363349301432279360
+Components/1/__type = "Quantum.Prototypes.FighterPrototype"
+Components/1/Power = 327680
+Components/2/__type = "Quantum.Prototypes.HealthPrototype"
+Components/2/MaxValue = 983040
+Components/2/Current = 0
+Components/3/__type = "Quantum.Prototypes.MovementPrototype"
+Components/3/OriginalSpeed = 0
+
+[sub_resource type="StandardMaterial3D" id="BodyColor"]
+albedo_color = Color(0.55, 0.6, 0.7, 1)
+
+[sub_resource type="CapsuleMesh" id="BodyMesh"]
+material = SubResource("BodyColor")
+radius = 1
+height = 4
+
+[sub_resource type="StandardMaterial3D" id="FaceColor"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="FaceMesh"]
+material = SubResource("FaceColor")
+size = Vector3(1, 0.35, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="FrozenColor"]
+transparency = 1
+albedo_color = Color(0.55, 0.85, 1, 0.45)
+
+[sub_resource type="BoxMesh" id="FrozenMesh"]
+material = SubResource("FrozenColor")
+size = Vector3(2.6, 4.2, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="SlowedColor"]
+albedo_color = Color(0.45, 0.6, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="SlowedMesh"]
+material = SubResource("SlowedColor")
+top_radius = 1.5
+bottom_radius = 1.5
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="BarColor"]
+albedo_color = Color(0.35, 0.9, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="BarMesh"]
+material = SubResource("BarColor")
+size = Vector3(1.6, 0.18, 0.18)
+
+[node name="Skeleton_Knight" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+mesh = SubResource("BodyMesh")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.12, 0.85)
+mesh = SubResource("FaceMesh")
+
+[node name="Frozen" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+mesh = SubResource("FrozenMesh")
+
+[node name="Slowed" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SlowedMesh")
+
+[node name="Health" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+
+[node name="Fill" type="MeshInstance3D" parent="Health"]
+mesh = SubResource("BarMesh")
+cast_shadow = 0
+
+[node name="View" type="Node" parent="." node_paths=PackedStringArray("Frozen", "Slowed", "Fill")]
+script = ExtResource("1")
+Frozen = NodePath("../Frozen")
+Slowed = NodePath("../Slowed")
+Fill = NodePath("../Health/Fill")
+ViewGuid = 1042076951132045382
+BindBehaviour = 1
+
+[node name="Prototype" type="Node" parent="."]
+script = ExtResource("2")
+Components = SubResource("Components")
+PrototypeGuid = 1410192386537224771
+PhysicsCollider3D/ShapeConfig/ShapeType = 2
+PhysicsCollider3D/ShapeConfig/BoxExtents/X = 49152
+PhysicsCollider3D/ShapeConfig/BoxExtents/Y = 131072
+PhysicsCollider3D/ShapeConfig/BoxExtents/Z = 49152
+PhysicsCollider3D/ShapeConfig/PositionOffset/Y = 131072
+PhysicsCollider3D/ShapeConfig/CompoundShapes/count = 0
+PhysicsCollider3D/Layer = 6
+PhysicsCollider3D/IsTrigger = false

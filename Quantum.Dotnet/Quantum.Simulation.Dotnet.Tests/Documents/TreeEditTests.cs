@@ -78,8 +78,8 @@ namespace Quantum.Tests {
       var d = Tree();
       var pasted = BotEdits.Paste(d.Document, BotEdits.Copy(d.Document, new[] { "inner", "deep" }), BotGraphs.Root, 10, 10);
       var inner = pasted.Single(id => d.Document.FindNode(id) is AssetNode { Asset: BTSelector });
-      Assert.That(BotTree.Chain(d.Document, inner, BotSlots.Decorators).Select(n => n.Name), Is.EqualTo(new[] { "first", "second" }));
-      Assert.That(BotTree.Chain(d.Document, inner, BotSlots.Services), Has.Count.EqualTo(1));
+      Assert.That(BotEdits.Chain(d.Document, inner, BotSlots.Decorators).Select(n => n.Name), Is.EqualTo(new[] { "first", "second" }));
+      Assert.That(BotEdits.Chain(d.Document, inner, BotSlots.Services), Has.Count.EqualTo(1));
       Assert.That(BotTree.Children(d.Document, inner).Count(), Is.EqualTo(1));
       Assert.That(BotTree.ParentLink(d.Document, inner), Is.Null);
       BotEdits.Connect(d.Document, "sequence", BotSlots.Children, inner, BotSlots.In);
@@ -98,7 +98,7 @@ namespace Quantum.Tests {
 
       BotTree.Convert(d.Document, (AssetNode)d.Document.FindNode("inner"), new WaitLeaf());
       Assert.That(BotTree.Children(d.Document, "inner"), Is.Empty);
-      Assert.That(BotTree.Chain(d.Document, "inner", BotSlots.Decorators), Has.Count.EqualTo(2));
+      Assert.That(BotEdits.Chain(d.Document, "inner", BotSlots.Decorators), Has.Count.EqualTo(2));
       Assert.That(BotTree.ParentLink(d.Document, "inner"), Is.Not.Null);
       Assert.That(d.CompileWithoutErrors().Get<WaitLeaf>("inner").Services, Has.Length.EqualTo(1));
     }

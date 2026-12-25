@@ -13,6 +13,7 @@ namespace Quantum.Tests {
     const int Fps = 60;
     const int Collectibles = 16;
     static readonly AssetGuid Map = new(1710471675203725834);
+    static readonly AssetGuid Systems = new(428457975628069726);
     static readonly AssetGuid Collectible = new(1346439717783882492);
     static readonly AssetGuid Player = new(1364587925268384905);
     static readonly AssetGuid HfsmBot = new(1494248031822376232);
@@ -31,7 +32,7 @@ namespace Quantum.Tests {
       config.ReplacementAIBlackboard = new AssetRef<AIBlackboard>(HfsmBlackboard);
       config.Bots = bots.Select(b => new AssetRef<EntityPrototype>(b)).ToArray();
       change?.Invoke(runtimeConfig);
-      var systems = assets.OfType<SystemsConfig>().Single().Entries
+      var systems = assets.OfType<SystemsConfig>().Single(c => c.Guid == Systems).Entries
         .Select(e => (SystemBase)Activator.CreateInstance(e.SystemType.Value)).Where(s => s is not PlayerConnectedSystem).ToArray();
       return new FrameEmulator(new FrameEmulator.Args {
         Systems = systems,

@@ -42,7 +42,8 @@ namespace Quantum
       // Initialize the UT Agent
       if (frame.Unsafe.TryGetPointer<UTAgent>(spellcasterEntity, out var utAgent))
       {
-        UTManager.Init(frame, &utAgent->UtilityReasoner, utAgent->UtilityReasoner.UTRoot, spellcasterEntity);
+        // Quantum Godot: without UTManager.Init. BotSDKSystem did it when the component was added, and a second time
+        // loses the lists of the first in the frame heap.
         BotSDKDebuggerSystem.AddToDebugger(frame, spellcasterEntity, *utAgent);
       }
     }

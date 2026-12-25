@@ -19,6 +19,8 @@ namespace Quantum.BotSDK.Editor {
     Decorators,
     /// <summary>A chain of services.</summary>
     Services,
+    /// <summary>A consideration and one nested in it.</summary>
+    Consideration,
   }
 
   /// <summary>Which links the compiler takes, for the editor to refuse the others while they are drawn.</summary>
@@ -45,6 +47,7 @@ namespace Quantum.BotSDK.Editor {
         AssetNode { Asset: BTService } => BotSlotKind.Services,
         AssetNode { Asset: BTNode } or SharedTreeNode => BotSlotKind.Tree,
         AssetNode => BotSlotKind.Actions,
+        ConsiderationNode => BotSlotKind.Consideration,
         _ => BotSlotKind.Flow,
       },
       BotSlots.Decision => BotSlotKind.Decision,
@@ -61,6 +64,11 @@ namespace Quantum.BotSDK.Editor {
       if (KindOf(source, fromSlot) != BotSlotKind.Value) {
         return true;
       }
+      if (target is ConsiderationNode) {
+        // Only a function that gives the right type, and no constant or other variable.
+        var result = source is AssetNode { Asset: AIFunction function } ? BotObjects.FunctionResultType(function.GetType()) : null;
+        return result != null && result == (toSlot == BotSlots.Rank ? typeof(int) : toSlot == BotSlots.Commitment ? typeof(bool) : null);
+      }
       var field = target is AssetNode { Asset: { } asset } ? Fields(asset).FirstOrDefault(f => f.Name == toSlot) : null;
       return field != null && CanFeed(document, source, fromSlot, field);
     }
@@ -73,6 +81,15 @@ namespace Quantum.BotSDK.Editor {
           AssetNode { Asset: BTDecorator or BTService } => owner != null,
           AssetNode { Asset: BTNode } or SharedTreeNode => owner == null,
           VariableNode or AssetNode { Asset: AIFunction or null } => true,
+          _ => false,
+        };
+      }
+      if (document.Kind == BotDocumentKind.UT) {
+        return node switch {
+          ConsiderationNode => owner == null,
+          AssetNode { Asset: AIAction } => graph.EndsWith(BotGraphs.Actions, StringComparison.Ordinal),
+          AssetNode { Asset: ResponseCurve } => graph.EndsWith(BotGraphs.Curves, StringComparison.Ordinal),
+          VariableNode or AssetNode { Asset: AIFunction or null } => owner != null,
           _ => false,
         };
       }
@@ -162,6 +179,12 @@ namespace Quantum.BotSDK.Editor {
         case AssetNode { Asset: AIAction or BTDecorator or BTService }:
           yield return BotSlots.Next;
           break;
+        case ConsiderationNode:
+          yield return BotSlots.Next;
+          break;
+        case AssetNode { Asset: ResponseCurve }:
+          // The consideration around it takes all of its curves.
+          break;
         case AssetNode { Asset: HFSMDecision or AIFunction }:
           yield return BotSlots.Result;
           break;
@@ -169,7 +192,7 @@ namespace Quantum.BotSDK.Editor {
     }
 
     public static IEnumerable<string> Inputs(BotDocument document, BotNode node) {
-      if (node is SharedTreeNode) {
+      if (node is SharedTreeNode or ConsiderationNode) {
         yield return BotSlots.In;
       }
       if (node is not AssetNode { Asset: { } asset }) {

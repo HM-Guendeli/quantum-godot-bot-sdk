@@ -17,6 +17,9 @@ namespace Quantum.BotSDK.Editor {
     public static readonly Color Leaf = new("2f6f4f");
     public static readonly Color Decorator = new("2c6e8f");
     public static readonly Color Service = new("7a6a35");
+    public static readonly Color Consideration = new("4f5f8f");
+    public static readonly Color Curve = new("7a5a2f");
+    public static readonly Color CurveLine = new("9be564");
     public static readonly Color Missing = new("9b2c2c");
 
     public static readonly Color FlowPort = new("d8dee9");

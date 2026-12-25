@@ -9,12 +9,23 @@ namespace Quantum.BotSDK.Editor {
   public sealed record BotNodeChoice(string Name, string Category, string Tooltip, Func<BotNode> Create) {
     static readonly Lazy<QuantumTypeTable> Types = new(() => new QuantumTypeTable());
 
-    /// <summary>What can be added to a graph of an HFSM or BT document.</summary>
+    /// <summary>What can be added to a graph of a document.</summary>
     public static List<BotNodeChoice> For(BotDocument document, string graph) {
       var choices = new List<BotNodeChoice>();
       var owner = document.FindNode(BotEdits.Owner(graph));
       var isTree = document.Kind == BotDocumentKind.BT;
-      if (isTree && owner == null) {
+      var isUtility = document.Kind == BotDocumentKind.UT;
+      if (isUtility && owner == null) {
+        choices.Add(new("Consideration", "Considerations", "Something the agent can decide for. The one with the best score runs.",
+          () => new ConsiderationNode { Name = "NewConsideration" }));
+      } else if (isUtility && graph.EndsWith(BotGraphs.Actions, StringComparison.Ordinal)) {
+        choices.AddRange(Classes<AIAction>("Actions"));
+      } else if (isUtility && graph.EndsWith(BotGraphs.Curves, StringComparison.Ordinal)) {
+        choices.Add(new("Response Curve", "Curves", "Turns an input into a score from 0 to 1. The scores of all curves are multiplied.",
+          () => new AssetNode { Name = nameof(ResponseCurve), Asset = NewCurve() }));
+      } else if (isUtility) {
+        // Rank and commitment only take functions.
+      } else if (isTree && owner == null) {
         choices.AddRange(Classes<BTComposite>("Composites"));
         choices.AddRange(Classes<BTLeaf>("Leaves"));
         choices.Add(new("Shared Tree", "Composites", "Runs the tree of another document in this place.", () => new SharedTreeNode { Name = "SharedTree" }));
@@ -37,7 +48,7 @@ namespace Quantum.BotSDK.Editor {
       }
       if (isTree || owner != null) {
         choices.AddRange(Classes<AIFunction>("Functions"));
-        choices.AddRange(document.Variables.Where(v => !isTree || v.Scope != BotVariableScope.Event).OrderBy(v => v.Scope).ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+        choices.AddRange(document.Variables.Where(v => document.Kind == BotDocumentKind.HFSM || v.Scope != BotVariableScope.Event).OrderBy(v => v.Scope).ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
           .Select(v => new BotNodeChoice(v.Name, v.Scope.ToString(), "", () => new VariableNode { Name = v.Name, Variable = v.Id })));
       }
       return choices;
@@ -56,6 +67,12 @@ namespace Quantum.BotSDK.Editor {
         .Select(t => new BotNodeChoice(t.Name, t.GetCustomAttribute<BotSDKCategoryAttribute>()?.Name is { Length: > 0 } own ? $"{category}/{own}" : category,
           t.GetCustomAttribute<BotSDKTooltipAttribute>()?.Text ?? "", () => new AssetNode { Name = t.Name, Asset = NewAsset(t) }))
         .OrderBy(c => c.Category, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase);
+    }
+
+    static ResponseCurve NewCurve() {
+      var curve = (ResponseCurve)NewAsset(typeof(ResponseCurve));
+      curve.Curve = BotCurves.Create(new[] { new BotCurveKey(0, 0, 1, 1), new BotCurveKey(1, 1, 1, 1) }, BotCurves.ClampForever, BotCurves.ClampForever);
+      return curve;
     }
 
     /// <summary>A new object of a node's class. Its parameters exist, so that their values can be set.</summary>

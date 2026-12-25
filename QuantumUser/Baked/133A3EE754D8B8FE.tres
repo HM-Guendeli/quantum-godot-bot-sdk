@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://bjor5p80t7yg0"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_3a3fr"]
+
+[resource]
+script = ExtResource("1_3a3fr")
+AssetType = "Quantum.EntityPrototype"
+Guid = 1385488998651705598
+Container/Components/count = 3
+Container/Components/0/__type = "Quantum.Prototypes.Transform3DPrototype"
+Container/Components/0/Position/X = 0
+Container/Components/0/Position/Y = 0
+Container/Components/0/Position/Z = 0
+Container/Components/0/Rotation/X = 0
+Container/Components/0/Rotation/Y = 0
+Container/Components/0/Rotation/Z = 0
+Container/Components/1/__type = "Quantum.Prototypes.ViewPrototype"
+Container/Components/1/Current = 1331530700794246481
+Container/Components/2/__type = "Quantum.Prototypes.SpellPrototype"
+Container/Components/2/SpellType/Value = 3
+Container/Components/2/ApplyToTarget = 0
+Container/Components/2/ApplyToOthers = 0
+Container/Components/2/Radius = 0
+Container/Components/2/Speed = 1310720
+Container/Components/2/TargetEntity = 0
+Container/Components/2/SpellSequence = 1519664452587442675
+Nested/count = 0

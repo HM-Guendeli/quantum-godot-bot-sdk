@@ -15,6 +15,7 @@ namespace Quantum.BotSDK.Editor {
 
     const string StatesSection = "States";
     const string TreeSection = "Tree";
+    const string ConsiderationsSection = "Considerations";
 
     enum Command {
       Open,
@@ -55,7 +56,7 @@ namespace Quantum.BotSDK.Editor {
           _editor.Inspect(id);
         }
       };
-      ItemActivated += () => Run(Document.FindVariable(Id(GetSelected())) != null ? Command.Rename : Document.Kind == BotDocumentKind.BT ? Command.Show : Command.Open, Id(GetSelected()));
+      ItemActivated += () => Run(Document.FindVariable(Id(GetSelected())) != null ? Command.Rename : Document.Kind != BotDocumentKind.HFSM ? Command.Show : Command.Open, Id(GetSelected()));
       ItemEdited += OnItemEdited;
       ItemMouseSelected += (position, button) => {
         if (button == (long)MouseButton.Right) {
@@ -81,10 +82,12 @@ namespace Quantum.BotSDK.Editor {
         var isTree = Document.Kind == BotDocumentKind.BT;
         if (isTree) {
           AddTree(Section(root, TreeSection, TreeSection, "The nodes in the order they run. Double-click one to show it."));
+        } else if (Document.Kind == BotDocumentKind.UT) {
+          AddConsiderations(Section(root, ConsiderationsSection, ConsiderationsSection, "Double-click one to show it"));
         } else {
           AddStates(Section(root, StatesSection, StatesSection, "Double-click a state or transition to open it"), BotGraphs.Root);
         }
-        foreach (var (scope, title, _, tooltip) in Sections.Where(s => !isTree || s.Scope != BotVariableScope.Event)) {
+        foreach (var (scope, title, _, tooltip) in Sections.Where(s => Document.Kind == BotDocumentKind.HFSM || s.Scope != BotVariableScope.Event)) {
           var section = Section(root, scope.ToString(), title, tooltip);
           section.AddButton(0, GetThemeIcon("Add", "EditorIcons"), tooltipText: "Add");
           foreach (var variable in Document.Variables.Where(v => v.Scope == scope)) {
@@ -117,6 +120,22 @@ namespace Quantum.BotSDK.Editor {
       }
     }
 
+    void AddConsiderations(TreeItem section) {
+      foreach (var top in Document.Nodes.OfType<ConsiderationNode>().Where(n => BotEdits.Source(Document, n.Id, BotSlots.In) == null)) {
+        Add(section, top);
+      }
+
+      void Add(TreeItem parent, BotNode node) {
+        var item = Item(parent, node.Id, node.Name);
+        Emphasize(item, node);
+        foreach (var link in Document.Links.Where(l => l.From == node.Id && l.FromSlot == BotSlots.Next)) {
+          if (Document.FindNode(link.To) is ConsiderationNode nested) {
+            Add(item, nested);
+          }
+        }
+      }
+    }
+
     void AddTree(TreeItem section) {
       var added = new HashSet<string>();
       foreach (var root in Document.Nodes.OfType<RootNode>()) {
@@ -138,7 +157,7 @@ namespace Quantum.BotSDK.Editor {
         item.SetCustomColor(0, BotStyle.OpenPort);
       }
       foreach (var (slot, sign, color) in new[] { (BotSlots.Decorators, "◆", BotStyle.DecoratorPort), (BotSlots.Services, "↻", BotStyle.ServicePort) }) {
-        foreach (var chained in BotTree.Chain(Document, node.Id, slot)) {
+        foreach (var chained in BotEdits.Chain(Document, node.Id, slot)) {
           Item(item, chained.Id, $"{sign} {chained.Name}").SetCustomColor(0, color);
         }
       }
@@ -150,7 +169,7 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Marks the open graph, and muted items.</summary>
     void Emphasize(TreeItem item, BotNode node) {
-      if (node.Id == _editor.Graph) {
+      if (node.Id == _editor.GraphOwner?.Id) {
         item.SetCustomBgColor(0, GetThemeColor("accent_color", "Editor") with { A = 0.25f });
       }
       if (node.Muted) {
@@ -227,7 +246,7 @@ namespace Quantum.BotSDK.Editor {
         }
         _menu.AddItem("Delete", (int)Command.Delete);
       } else if (Document.FindNode(_menuItem) is { } node) {
-        if (Document.Kind == BotDocumentKind.BT) {
+        if (Document.Kind != BotDocumentKind.HFSM) {
           _menu.AddItem("Show", (int)Command.Show);
         }
         if (node is RootNode) {

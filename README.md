@@ -2,15 +2,14 @@
 
 A port of Photon's **Quantum Bot SDK 3.10.6** (HFSM, behaviour trees and utility theory) from Unity to Godot 4.8 (.NET) with
 the Quantum Godot addon 3.1.1. Work in progress: the simulation runs, and AI documents are
-imported from Unity and compiled. The visual editor handles state machines (HFSM) and behaviour trees (BT); utility theory follows. The plan is in
-`BOT_SDK_PORT_PLAN.md`.
+imported from Unity, edited in a visual editor and compiled. The debugger follows. The plan is in `BOT_SDK_PORT_PLAN.md`.
 
 | Folder | Content |
 |---|---|
 | `QuantumUser/Simulation/BotSDK/` | The Bot SDK's simulation, as Photon ships it. Changed lines have a `Quantum Godot:` comment. |
 | `addons/quantum_bot_sdk/` | The Godot part: AI documents, their visual editor and compiler, the import of Unity's documents, and `BotSDKDebugger`, which marks a bot's view for the debugger. |
 | `Collectors/`, `QuantumUser/Simulation/Collectors/` | The Collectors sample: bots carry jewels to a box. |
-| `Spellcaster/`, `QuantumUser/Simulation/Spellcaster/` | The Spellcaster sample: its utility theory document and simulation. It has no level yet. |
+| `Spellcaster/`, `QuantumUser/Simulation/Spellcaster/` | The Spellcaster sample: a spellcaster defends a castle with utility theory (UT). |
 | `QuantumUser/Resources/DB/CircuitExport/` | The assets compiled from the documents. Do not edit them. |
 | `tools/unity2godot/` | Converts what Unity's compiler made of the sample, which the tests compare our compiler with. |
 
@@ -19,6 +18,7 @@ imported from Unity and compiled. The visual editor handles state machines (HFSM
 1. Once per machine, from this folder, seed NuGet's package cache from the Godot download:
    `dotnet restore addons/quantum/Build/GodotPackages.csproj --source "<Godot folder>/GodotSharp/Tools/nupkgs"`
 2. Open the folder in the Godot 4.8 .NET editor, build, and run the project (F5). Move with W, A, S, D or the arrow keys.
+3. For the other sample, open `Spellcaster/Spellcaster.tscn` and run the scene (F6). Pick a skeleton and click on the field to send it.
 
 ## AI documents
 
@@ -37,7 +37,10 @@ Double-click a document in the FileSystem dock, or open the **Bot SDK** screen b
   order. Drag from the port below a node to a child, or to an empty place for a new one. Double-click a composite or leaf for its
   decorators and services. The right-click menu can mute a node with everything below it, and convert it to another class.
   A Shared Tree node runs the tree of another document.
-- The tree on the left has the states or tree nodes and the events, blackboard entries, constants and config values. Drag one onto the canvas
+- Utility theory: the agent runs the consideration with the best score, then the best one nested in it. The buttons on a consideration
+  open its actions, rank, commitment and response curves; a double-click opens the curves. In a curve, double-click adds a key, dragging
+  moves it, the grips of the selected key set its slope (with Shift only on one side), and the right-click menu has shapes and presets.
+- The tree on the left has the states, tree nodes or considerations and the events, blackboard entries, constants and config values. Drag one onto the canvas
   to use it. Select it to edit it in the inspector.
 - **Compile** saves and writes the Quantum assets. Click an error to go to its node.
 

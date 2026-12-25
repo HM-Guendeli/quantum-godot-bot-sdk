@@ -92,7 +92,7 @@ namespace Quantum.BotSDK.Editor {
       foreach (var (slot, sign, color, what) in new[] {
         (BotSlots.Decorators, "◆", BotStyle.DecoratorPort, "Decorator"), (BotSlots.Services, "↻", BotStyle.ServicePort, "Service"),
       }) {
-        foreach (var item in BotTree.Chain(Document, _item.Id, slot)) {
+        foreach (var item in BotEdits.Chain(Document, _item.Id, slot)) {
           var label = new Label { Text = $"{sign} {item.Name}", TooltipText = $"{what}. Double-click the node to change it.", MouseFilter = MouseFilterEnum.Pass };
           label.AddThemeColorOverride("font_color", color);
           Row(label);

@@ -20,6 +20,10 @@ namespace Quantum.BotSDK.Editor {
       Copy,
       Duplicate,
       Delete,
+      OpenActions,
+      OpenRank,
+      OpenCommitment,
+      OpenCurves,
     }
 
     readonly PopupMenu _menu = new();
@@ -102,7 +106,7 @@ namespace Quantum.BotSDK.Editor {
         SelectedTransition = "";
       }
       _isBuilding = true;
-      if (Document.FindNode(_editor.Graph) is { } owner) {
+      if (_editor.GraphOwner is { } owner && BotEdits.Entry(owner, _editor.Graph) != null) {
         AddGraphNode(owner, true, errors, selected);
       }
       foreach (var item in Document.Nodes.Where(n => n.Graph == _editor.Graph && n is not TransitionNode)) {
@@ -354,9 +358,9 @@ namespace Quantum.BotSDK.Editor {
       if (Document == null) {
         return false;
       }
-      var owner = Document.FindNode(_editor.Graph);
+      var owner = _editor.GraphOwner;
       if (Document.FindVariable(id) is { } variable) {
-        return Document.Kind == BotDocumentKind.BT ? variable.Scope != BotVariableScope.Event : owner != null;
+        return (Document.Kind == BotDocumentKind.HFSM || variable.Scope != BotVariableScope.Event) && (Document.Kind == BotDocumentKind.BT || owner != null);
       }
       return Document.FindNode(id) is StateNode && owner is not TransitionNode;
     }
@@ -364,22 +368,14 @@ namespace Quantum.BotSDK.Editor {
     // ---- changes to nodes ----
 
     void SaveMoves() {
+      var graph = _editor.Graph;
       var moves = GraphNodes.Select(n => (Id: n.Name.ToString(), n.IsEntry, At: (Vector2I)(n.PositionOffset / _scale).Round())).ToList();
       _editor.Edit("Move nodes", d => {
         foreach (var (id, isEntry, at) in moves) {
-          switch (d.FindNode(id)) {
-            case StateNode state when isEntry:
-              (state.EntryX, state.EntryY) = (at.X, at.Y);
-              break;
-            case TransitionNode transition:
-              (transition.EntryX, transition.EntryY) = (at.X, at.Y);
-              break;
-            case AssetNode asset when isEntry:
-              (asset.EntryX, asset.EntryY) = (at.X, at.Y);
-              break;
-            case { } node:
-              (node.X, node.Y) = (at.X, at.Y);
-              break;
+          if (isEntry) {
+            BotEdits.SetEntry(d.FindNode(id), graph, at.X, at.Y);
+          } else if (d.FindNode(id) is { } node) {
+            (node.X, node.Y) = (at.X, at.Y);
           }
         }
         // The order of a tree depends on the positions.
@@ -387,7 +383,7 @@ namespace Quantum.BotSDK.Editor {
     }
 
     void DeleteItems(IEnumerable<string> ids) {
-      var gone = ids.Where(id => id != _editor.Graph && Document.FindNode(id) is not RootNode).ToList();
+      var gone = ids.Where(id => id != _editor.GraphOwner?.Id && Document.FindNode(id) is not RootNode).ToList();
       if (gone.Count == 0 && SelectedTransition.Length > 0) {
         gone.Add(SelectedTransition);
       }
@@ -485,6 +481,9 @@ namespace Quantum.BotSDK.Editor {
       }
     }
 
+    /// <summary>Whether the compiler leaves a node out when it is muted. In a behaviour tree the link to the parent is muted instead.</summary>
+    static bool CanMute(BotNode node) => node is StateNode or TransitionSetNode or TransitionNode or ConsiderationNode or AssetNode { Asset: AIAction or ResponseCurve };
+
     void ShowNodeMenu(BotGraphNode node) {
       var item = Document.FindNode(node.Name);
       if (node.IsEntry || item is RootNode) {
@@ -502,7 +501,13 @@ namespace Quantum.BotSDK.Editor {
           _menu.AddItem("Make Default State", (int)Command.MakeDefault);
         }
       }
-      if (item is StateNode or TransitionSetNode or AssetNode or SharedTreeNode) {
+      if (item is ConsiderationNode) {
+        _menu.AddItem("Open Actions", (int)Command.OpenActions);
+        _menu.AddItem("Open Rank", (int)Command.OpenRank);
+        _menu.AddItem("Open Commitment", (int)Command.OpenCommitment);
+        _menu.AddItem("Open Response Curves", (int)Command.OpenCurves);
+      }
+      if (item is StateNode or TransitionSetNode or AssetNode or SharedTreeNode or ConsiderationNode) {
         _menu.AddItem("Rename...", (int)Command.Rename);
       }
       if (item is AssetNode { Asset: { } asset } && BotTree.Family(asset).Length > 0) {
@@ -511,7 +516,7 @@ namespace Quantum.BotSDK.Editor {
       if (BotTree.ParentLink(Document, item.Id) is { } parent) {
         _menu.AddItem(parent.Muted ? "Unmute" : "Mute", (int)Command.Mute);
       }
-      if (item is StateNode or TransitionSetNode or AssetNode { Asset: AIAction }) {
+      if (CanMute(item)) {
         _menu.AddItem(item.Muted ? "Unmute" : "Mute", (int)Command.Mute);
       }
       if (_menu.ItemCount > 0) {
@@ -553,6 +558,18 @@ namespace Quantum.BotSDK.Editor {
         case Command.Open when item is StateNode or TransitionNode:
           _editor.Open(id);
           break;
+        case Command.Open or Command.OpenCurves when item is ConsiderationNode:
+          _editor.Open(id + BotGraphs.Curves);
+          break;
+        case Command.OpenActions:
+          _editor.Open(id + BotGraphs.Actions);
+          break;
+        case Command.OpenRank:
+          _editor.Open(id + BotGraphs.Rank);
+          break;
+        case Command.OpenCommitment:
+          _editor.Open(id + BotGraphs.Commitment);
+          break;
         case Command.Open when BotTree.HasInnerGraph(item):
           _editor.Open(id);
           break;
@@ -585,7 +602,7 @@ namespace Quantum.BotSDK.Editor {
         case Command.Mute:
           _editor.Edit(item.Muted ? "Unmute" : "Mute", d => {
             var muted = !d.FindNode(id).Muted;
-            foreach (var node in all.Select(d.FindNode).Where(n => n is StateNode or TransitionSetNode or TransitionNode or AssetNode { Asset: AIAction })) {
+            foreach (var node in all.Select(d.FindNode).Where(CanMute)) {
               node.Muted = muted;
             }
           });

@@ -113,6 +113,17 @@ namespace Quantum.BotSDK.Editor {
     public int MomentumAmount;
     public byte MomentumDecay;
     public bool UseNestedMomentum;
+
+    /// <summary>Draws only the number of its response curves, not the curves.</summary>
+    public bool Collapsed;
+
+    /// <summary>Where the node that the links end or start at is in the graphs for actions, rank and commitment.</summary>
+    public int ActionsX;
+    public int ActionsY;
+    public int RankX;
+    public int RankY;
+    public int CommitmentX;
+    public int CommitmentY;
   }
 
   /// <summary>Feeds a variable into fields.</summary>

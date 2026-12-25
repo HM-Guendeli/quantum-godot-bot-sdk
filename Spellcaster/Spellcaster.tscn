@@ -1,0 +1,240 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumMap.cs" id="1"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/QuantumSessionStarter.cs" id="2"]
+[ext_resource type="Script" path="res://Spellcaster/SpellcasterInput.cs" id="3"]
+[ext_resource type="Script" path="res://Spellcaster/EnemyButton.cs" id="4"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/EntityViewManager.cs" id="5"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="6"]
+[ext_resource type="Script" path="res://Spellcaster/Views/SpellcasterView.cs" id="7"]
+[ext_resource type="Script" path="res://Spellcaster/Views/CastleView.cs" id="8"]
+[ext_resource type="Script" path="res://addons/quantum_bot_sdk/Runtime/BotSDKDebugger.cs" id="9"]
+[ext_resource type="Resource" path="res://QuantumUser/Resources/QuantumServerSettings.tres" id="10"]
+[ext_resource type="Resource" path="res://QuantumUser/Resources/SessionConfig.tres" id="11"]
+[ext_resource type="PackedScene" path="res://addons/quantum/Runtime/Stats/QuantumStats.tscn" id="12"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="13"]
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(100, 1, 100)
+
+[sub_resource type="StandardMaterial3D" id="GroundColor"]
+albedo_color = Color(0.2, 0.27, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+material = SubResource("GroundColor")
+size = Vector3(100, 1, 100)
+
+[sub_resource type="StandardMaterial3D" id="CastleColor"]
+albedo_color = Color(0.5, 0.48, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="CastleMesh"]
+material = SubResource("CastleColor")
+size = Vector3(70, 2, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="SpellcasterColor"]
+albedo_color = Color(0.3, 0.5, 1, 1)
+
+[sub_resource type="CapsuleMesh" id="SpellcasterMesh"]
+material = SubResource("SpellcasterColor")
+radius = 0.7
+height = 3.0
+
+[sub_resource type="StandardMaterial3D" id="HatColor"]
+albedo_color = Color(0.2, 0.3, 0.75, 1)
+
+[sub_resource type="CylinderMesh" id="HatMesh"]
+material = SubResource("HatColor")
+top_radius = 0.0
+bottom_radius = 1.1
+height = 1.6
+
+[sub_resource type="Resource" id="CastleComponents"]
+script = ExtResource("13")
+Components/count = 2
+Components/0/__type = "Quantum.Prototypes.CastlePrototype"
+Components/1/__type = "Quantum.Prototypes.HealthPrototype"
+Components/1/MaxValue = 1310720
+Components/1/Current = 0
+
+[sub_resource type="Resource" id="SpellcasterComponents"]
+script = ExtResource("13")
+Components/count = 3
+Components/0/__type = "Quantum.Prototypes.AIBlackboardComponentPrototype"
+Components/0/Board = 0
+Components/0/Entries/count = 0
+Components/1/__type = "Quantum.Prototypes.SpellcasterPrototype"
+Components/1/SpellsCooldown/count = 0
+Components/2/__type = "Quantum.Prototypes.UTAgentPrototype"
+Components/2/UtilityReasoner/UTRoot = 391413144326974723
+Components/2/Config = 0
+
+[sub_resource type="ButtonGroup" id="Enemies"]
+
+[sub_resource type="StandardMaterial3D" id="BarColor"]
+albedo_color = Color(0.35, 0.9, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="BarMesh"]
+material = SubResource("BarColor")
+size = Vector3(16, 0.4, 0.4)
+
+[node name="Spellcaster" type="Node3D"]
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.383022, -0.321394, 0, 0.642788, 0.766044, 0.5, 0.663414, -0.55667, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.788011, 0.615661, 0, 0.615661, -0.788011, 0, 20, -17.25)
+projection = 1
+size = 30.0
+
+[node name="Map" type="Node" parent="."]
+script = ExtResource("1")
+MapGuid = 3117678447127958250
+MeshDataGuid = 287370570818878746
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="Body" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+
+[node name="Castle" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10)
+
+[node name="Body" type="MeshInstance3D" parent="Castle"]
+mesh = SubResource("CastleMesh")
+
+[node name="Health" type="Node3D" parent="Castle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.5)
+
+[node name="Fill" type="MeshInstance3D" parent="Castle/Health"]
+mesh = SubResource("BarMesh")
+cast_shadow = 0
+
+[node name="View" type="Node" parent="Castle" node_paths=PackedStringArray("Lost", "Fill")]
+script = ExtResource("8")
+Lost = NodePath("../../Hud/Lost")
+Fill = NodePath("../Health/Fill")
+
+[node name="Prototype" type="Node" parent="Castle"]
+script = ExtResource("6")
+Components = SubResource("CastleComponents")
+PhysicsCollider3D/ShapeConfig/ShapeType = 2
+PhysicsCollider3D/ShapeConfig/BoxExtents/X = 2293760
+PhysicsCollider3D/ShapeConfig/BoxExtents/Y = 65536
+PhysicsCollider3D/ShapeConfig/BoxExtents/Z = 49152
+PhysicsCollider3D/ShapeConfig/CompoundShapes/count = 0
+PhysicsCollider3D/Layer = 0
+PhysicsCollider3D/IsTrigger = true
+PhysicsCallbacks3D/CallbackFlags/Value = 128
+
+[node name="Caster" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12)
+
+[node name="Body" type="Node3D" parent="Caster"]
+
+[node name="Robe" type="MeshInstance3D" parent="Caster/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("SpellcasterMesh")
+
+[node name="Hat" type="MeshInstance3D" parent="Caster/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+mesh = SubResource("HatMesh")
+
+[node name="View" type="Node" parent="Caster" node_paths=PackedStringArray("Body")]
+script = ExtResource("7")
+Body = NodePath("../Body")
+
+[node name="Debugger" type="Node" parent="Caster"]
+script = ExtResource("9")
+
+[node name="Prototype" type="Node" parent="Caster"]
+script = ExtResource("6")
+Components = SubResource("SpellcasterComponents")
+
+[node name="SessionStarter" type="Node" parent="." node_paths=PackedStringArray("Map")]
+script = ExtResource("2")
+Map = NodePath("../Map")
+ServerSettings = ExtResource("10")
+SessionConfig = ExtResource("11")
+RuntimeConfig/SimulationConfig = 4057720762539442923
+RuntimeConfig/SystemsConfig = 324497029216924083
+RuntimeConfig/SpellcasterSampleConfig/UTBlackboard = 471601307543728899
+Players/count = 1
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("3")
+Enemies = SubResource("Enemies")
+
+[node name="Views" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Enemies" type="HBoxContainer" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 12
+
+[node name="Soldier" type="Button" parent="Hud/Enemies"]
+custom_minimum_size = Vector2(130, 48)
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Enemies")
+text = "Soldier"
+script = ExtResource("4")
+Prototype = 1314402207531572211
+
+[node name="Necromancer" type="Button" parent="Hud/Enemies"]
+custom_minimum_size = Vector2(130, 48)
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("Enemies")
+text = "Necromancer"
+script = ExtResource("4")
+Prototype = 1324793428398406608
+
+[node name="Knight" type="Button" parent="Hud/Enemies"]
+custom_minimum_size = Vector2(130, 48)
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("Enemies")
+text = "Knight"
+script = ExtResource("4")
+Prototype = 1410192386537224771
+
+[node name="Help" type="Label" parent="Hud"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -516.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 64.0
+text = "Pick a skeleton below and click on the field to send it.
+The spellcaster defends the castle with utility theory (UT)."
+horizontal_alignment = 2
+
+[node name="Lost" type="Label" parent="Hud"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+text = "The castle has fallen"
+
+[node name="Stats" parent="." instance=ExtResource("12")]
