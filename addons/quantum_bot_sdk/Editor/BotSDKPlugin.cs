@@ -43,7 +43,6 @@ namespace Quantum.BotSDK.Editor {
       AddToolMenuItem(CompileItem, Callable.From(CompileAll));
 
       _arguments = OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--bot-", System.StringComparison.Ordinal)).ToList();
-      SetProcess(_arguments.Count > 0);
     }
 
     public override void _ExitTree() {
@@ -54,6 +53,11 @@ namespace Quantum.BotSDK.Editor {
     }
 
     public override void _Process(double delta) {
+      if (_arguments == null || _arguments.Count == 0) {
+        // Godot starts this method by itself. It must never quit an editor that somebody uses.
+        SetProcess(false);
+        return;
+      }
       _idleFrames = EditorInterface.Singleton.GetResourceFilesystem().IsScanning() ? 0 : _idleFrames + 1;
       if (_idleFrames < IdleFrames) {
         return;
