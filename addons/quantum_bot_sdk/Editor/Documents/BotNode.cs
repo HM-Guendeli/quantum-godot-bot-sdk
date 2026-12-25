@@ -31,6 +31,10 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>A text shown on the node. It is not compiled.</summary>
     public string Caption = "";
+
+    /// <summary>Composite and leaf: where the node with its decorators and services is in its own graph.</summary>
+    public int EntryX;
+    public int EntryY;
   }
 
   /// <summary>A state of an HFSM.</summary>

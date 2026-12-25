@@ -139,6 +139,12 @@ namespace Quantum.BotSDK.Editor {
           (state.EntryX, state.EntryY) = (root.X, root.Y);
         }
       }
+      // Unity has a node for the decorators and one for the services. Ours is where the upper one is.
+      foreach (var root in _nodes.Values.Where(n => n.Root is "$decoratorsRoot" or "$servicesRoot").OrderByDescending(n => n.Y)) {
+        if (_document.FindNode(GraphOwner(root.Graph)) is AssetNode node) {
+          (node.EntryX, node.EntryY) = (root.X, root.Y);
+        }
+      }
       foreach (var transition in _document.Nodes.OfType<TransitionNode>()) {
         (transition.EntryX, transition.EntryY, transition.X, transition.Y) = (transition.X, transition.Y, 0, 0);
       }

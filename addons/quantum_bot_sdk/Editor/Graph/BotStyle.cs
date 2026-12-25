@@ -13,6 +13,10 @@ namespace Quantum.BotSDK.Editor {
     public static readonly Color Action = new("2f6f4f");
     public static readonly Color Decision = new("8c5a2b");
     public static readonly Color Function = new("6a4c93");
+    public static readonly Color Composite = new("4b5a8a");
+    public static readonly Color Leaf = new("2f6f4f");
+    public static readonly Color Decorator = new("2c6e8f");
+    public static readonly Color Service = new("7a6a35");
     public static readonly Color Missing = new("9b2c2c");
 
     public static readonly Color FlowPort = new("d8dee9");
@@ -20,6 +24,8 @@ namespace Quantum.BotSDK.Editor {
     public static readonly Color Muted = new("4a4f59");
     public static readonly Color DecisionPort = new("e8a35c");
     public static readonly Color ActionPort = new("7fd1a0");
+    public static readonly Color DecoratorPort = new("7cc8ec");
+    public static readonly Color ServicePort = new("e6cf73");
 
     public static Color Of(BotVariableScope scope) => scope switch {
       BotVariableScope.Constant => new Color("4f6d7a"),

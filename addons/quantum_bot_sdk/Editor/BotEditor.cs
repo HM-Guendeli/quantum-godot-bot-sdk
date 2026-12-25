@@ -34,6 +34,13 @@ namespace Quantum.BotSDK.Editor {
     readonly Dictionary<string, ulong> _times = new();
 
     EditorFileDialog _newDialog;
+    BotDocumentKind _newKind;
+
+    /// <summary>The names of the project's behaviour trees by document id, as of the last look.</summary>
+    Dictionary<string, string> _trees = new();
+
+    /// <summary>The order of the open tree, as of the last refresh.</summary>
+    Dictionary<string, int> _order = new();
     Action<string> _named;
     BotInspected _inspected;
     string[] _selectWhenReady = Array.Empty<string>();
@@ -58,7 +65,11 @@ namespace Quantum.BotSDK.Editor {
       SizeFlagsHorizontal = SizeFlags.ExpandFill;
       var bar = new HBoxContainer();
       bar.AddChild(_documents);
-      bar.AddChild(ToolButton("New...", "Create an HFSM document", ShowNewDialog));
+      var create = new MenuButton { Text = "New...", Flat = false, TooltipText = "Create an AI document" };
+      create.GetPopup().AddItem("State Machine (HFSM)", (int)BotDocumentKind.HFSM);
+      create.GetPopup().AddItem("Behaviour Tree (BT)", (int)BotDocumentKind.BT);
+      create.GetPopup().IdPressed += id => ShowNewDialog((BotDocumentKind)id);
+      bar.AddChild(create);
       bar.AddChild(ToolButton("Save", "Save the changed documents. Godot's Save does it too.", () => SaveAll()));
       bar.AddChild(new VSeparator());
       bar.AddChild(ToolButton("Add Node", "Also: right-click or Space on the canvas", () => Canvas.AddNode(Canvas.Size / 2)));
@@ -145,19 +156,21 @@ namespace Quantum.BotSDK.Editor {
       Open(graph);
     }
 
-    void ShowNewDialog() {
+    void ShowNewDialog(BotDocumentKind kind) {
+      _newKind = kind;
       if (_newDialog == null) {
-        _newDialog = new EditorFileDialog { Access = FileDialog.AccessEnum.Resources, FileMode = FileDialog.FileModeEnum.SaveFile, Title = "New HFSM Document" };
+        _newDialog = new EditorFileDialog { Access = FileDialog.AccessEnum.Resources, FileMode = FileDialog.FileModeEnum.SaveFile };
         _newDialog.AddFilter("*.tres", "AI documents");
         _newDialog.FileSelected += path => {
-          if (BotDocumentFiles.Create(path, BotDocumentKind.HFSM)) {
+          if (BotDocumentFiles.Create(path, _newKind)) {
             OpenDocument(path);
           }
         };
         AddChild(_newDialog);
       }
       _newDialog.CurrentDir = EditorInterface.Singleton.GetCurrentDirectory();
-      _newDialog.CurrentFile = "NewHFSM.tres";
+      _newDialog.Title = $"New {kind} Document";
+      _newDialog.CurrentFile = $"New{kind}.tres";
       _newDialog.PopupFileDialog();
     }
 
@@ -207,6 +220,34 @@ namespace Quantum.BotSDK.Editor {
     public override void _Notification(int what) {
       if (what == NotificationApplicationFocusIn) {
         ReloadIfChanged();
+      }
+    }
+
+    // ---- behaviour trees ----
+
+    /// <summary>The place of a node in the order its tree is walked through, or null when it never runs.</summary>
+    public int? OrderOf(string id) => _order.TryGetValue(id, out var order) ? order : null;
+
+    /// <summary>Looks for the behaviour trees of the project. The result has their names by document id.</summary>
+    public IReadOnlyDictionary<string, string> FindTrees() {
+      _trees = new Dictionary<string, string>();
+      foreach (var path in BotDocumentFiles.List()) {
+        if (ResourceLoader.Load(path) is BotDocumentAsset { Document: { Kind: BotDocumentKind.BT } document }) {
+          _trees.TryAdd(document.Id, path.GetFile().GetBaseName());
+        }
+      }
+      return _trees;
+    }
+
+    /// <summary>The name of a behaviour tree document, or null when the project has none with this id.</summary>
+    public string TreeName(string document) => (_trees.ContainsKey(document) ? _trees : FindTrees()).GetValueOrDefault(document);
+
+    public void OpenTree(string document) {
+      var path = BotDocumentFiles.List().FirstOrDefault(p => ResourceLoader.Load(p) is BotDocumentAsset asset && asset.Document.Id == document);
+      if (path == null) {
+        Toast("Pick the document of this shared tree first.");
+      } else {
+        OpenDocument(path);
       }
     }
 
@@ -271,11 +312,11 @@ namespace Quantum.BotSDK.Editor {
 
     void Refresh() {
       _isRefreshQueued = false;
-      var canEdit = Document is { Kind: BotDocumentKind.HFSM };
+      var canEdit = Document is { Kind: BotDocumentKind.HFSM or BotDocumentKind.BT };
       _hint.Visible = !canEdit;
       _content.Visible = canEdit;
       _hint.Text = Document == null ? "Open an AI document from the list above or the FileSystem dock."
-        : "Only state machines (HFSM) can be edited so far. This document can be compiled.";
+        : "Utility theory documents cannot be edited so far. This one can be compiled.";
       if (canEdit && Graph != BotGraphs.Root && Document.FindNode(Graph) == null) {
         Graph = BotGraphs.Root;
       }
@@ -284,6 +325,7 @@ namespace Quantum.BotSDK.Editor {
       if (!canEdit) {
         return;
       }
+      _order = Document.Kind == BotDocumentKind.BT ? BotTree.Order(Document) : new Dictionary<string, int>();
       _outline.Refresh();
       Canvas.Rebuild(_errors);
       if (_selectWhenReady.Length > 0) {

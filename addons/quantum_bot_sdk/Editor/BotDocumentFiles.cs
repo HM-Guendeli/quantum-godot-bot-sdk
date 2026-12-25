@@ -61,10 +61,10 @@ namespace Quantum.BotSDK.Editor {
       return true;
     }
 
-    /// <summary>Writes a new document: an HFSM with one state. False when that failed.</summary>
+    /// <summary>Writes a new document: an HFSM with one state, or a behaviour tree with only its root. False when that failed.</summary>
     public static bool Create(string path, BotDocumentKind kind) {
       var asset = new BotDocumentAsset { Document = new BotDocument { Kind = kind } };
-      BotEdits.Add(asset.Document, new StateNode { Name = "NewState" }, BotGraphs.Root, 0, 0);
+      BotEdits.Add<BotNode>(asset.Document, kind == BotDocumentKind.BT ? new RootNode { Name = "Root" } : new StateNode { Name = "NewState" }, BotGraphs.Root, 0, 0);
       asset.TakeOverPath(path);
       var error = ResourceSaver.Save(asset, path);
       if (error != Error.Ok) {

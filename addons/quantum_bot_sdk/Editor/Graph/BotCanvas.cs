@@ -1,5 +1,6 @@
 #if TOOLS
 namespace Quantum.BotSDK.Editor {
+  using System;
   using System.Collections.Generic;
   using System.Linq;
   using Godot;
@@ -13,6 +14,7 @@ namespace Quantum.BotSDK.Editor {
     enum Command {
       Open,
       Rename,
+      Convert,
       MakeDefault,
       Mute,
       Copy,
@@ -44,7 +46,8 @@ namespace Quantum.BotSDK.Editor {
       SizeFlagsVertical = SizeFlags.ExpandFill;
       ShowArrangeButton = false;
       MinimapEnabled = false;
-      foreach (var kind in new[] { BotSlotKind.Actions, BotSlotKind.Decision, BotSlotKind.Value }) {
+      SetupTree();
+      foreach (var kind in Enum.GetValues<BotSlotKind>().Where(k => k != BotSlotKind.Flow)) {
         // "Right" as in the right end of the line, which is at the input. "Left" would tear lines off outputs.
         AddValidRightDisconnectType((int)kind);
       }
@@ -78,7 +81,8 @@ namespace Quantum.BotSDK.Editor {
 
     BotGraphNode FindGraphNode(string id) => GraphNodes.FirstOrDefault(n => n.Name == id);
 
-    List<string> SelectedNodes() => GraphNodes.Where(n => n.Selected && !n.IsEntry).Select(n => n.Name.ToString()).ToList();
+    /// <summary>The selected nodes, without the entry of the graph and the root of a tree.</summary>
+    List<string> SelectedNodes() => GraphNodes.Where(n => n.Selected && !n.IsEntry && Document.FindNode(n.Name) is not RootNode).Select(n => n.Name.ToString()).ToList();
 
     // ---- drawing ----
 
@@ -86,6 +90,7 @@ namespace Quantum.BotSDK.Editor {
     public void Rebuild(IReadOnlyDictionary<string, string> errors) {
       var selected = GraphNodes.Where(n => n.Selected).Select(n => n.Name.ToString()).ToHashSet();
       ClearConnections();
+      _treeNodes.Clear();
       foreach (var node in GraphNodes.ToList()) {
         RemoveChild(node);
         node.QueueFree();
@@ -114,6 +119,9 @@ namespace Quantum.BotSDK.Editor {
       node.Build(_editor, item, isEntry, errors.GetValueOrDefault(item.Id));
       node.Selected = selected.Contains(item.Id);
       node.GuiInput += input => OnNodeInput(node, input);
+      if (node.IsInTree) {
+        _treeNodes.Add(node);
+      }
     }
 
     void ConnectAll() {
@@ -347,7 +355,10 @@ namespace Quantum.BotSDK.Editor {
         return false;
       }
       var owner = Document.FindNode(_editor.Graph);
-      return Document.FindVariable(id) != null ? owner != null : Document.FindNode(id) is StateNode && owner is not TransitionNode;
+      if (Document.FindVariable(id) is { } variable) {
+        return Document.Kind == BotDocumentKind.BT ? variable.Scope != BotVariableScope.Event : owner != null;
+      }
+      return Document.FindNode(id) is StateNode && owner is not TransitionNode;
     }
 
     // ---- changes to nodes ----
@@ -363,16 +374,20 @@ namespace Quantum.BotSDK.Editor {
             case TransitionNode transition:
               (transition.EntryX, transition.EntryY) = (at.X, at.Y);
               break;
+            case AssetNode asset when isEntry:
+              (asset.EntryX, asset.EntryY) = (at.X, at.Y);
+              break;
             case { } node:
               (node.X, node.Y) = (at.X, at.Y);
               break;
           }
         }
-      }, refresh: false);
+        // The order of a tree depends on the positions.
+      }, refresh: Document.Kind == BotDocumentKind.BT && _editor.Graph == BotGraphs.Root);
     }
 
     void DeleteItems(IEnumerable<string> ids) {
-      var gone = ids.Where(id => id != _editor.Graph).ToList();
+      var gone = ids.Where(id => id != _editor.Graph && Document.FindNode(id) is not RootNode).ToList();
       if (gone.Count == 0 && SelectedTransition.Length > 0) {
         gone.Add(SelectedTransition);
       }
@@ -391,24 +406,13 @@ namespace Quantum.BotSDK.Editor {
       if (_clipboard == null || Document == null) {
         return;
       }
-      if (_clipboard.Kind != Document.Kind || !Fits(_clipboard)) {
+      if (_clipboard.Kind != Document.Kind || !_clipboard.Nodes.Where(n => n.Graph == BotGraphs.Root).All(n => BotSlotRules.BelongsIn(Document, _editor.Graph, n))) {
         _editor.Toast("The copied nodes do not belong in this graph.");
         return;
       }
       var at = new Rect2(Vector2.Zero, Size).HasPoint(position) ? ToDocument(position) : ToDocument(Size / 2);
       var top = _clipboard.Nodes.Where(n => n.Graph == BotGraphs.Root && n is not TransitionNode).ToList();
       Insert("Paste nodes", _clipboard, at.X - top.Min(n => n.X), at.Y - top.Min(n => n.Y));
-    }
-
-    /// <summary>Whether everything on the clipboard could also be added to the open graph from the list.</summary>
-    bool Fits(BotDocument copied) {
-      var owner = Document.FindNode(_editor.Graph);
-      return copied.Nodes.Where(n => n.Graph == BotGraphs.Root).All(n => n switch {
-        StateNode or TransitionNode or TransitionSetNode or PortalNode => owner is not TransitionNode,
-        AssetNode { Asset: AIAction } => owner is StateNode,
-        AssetNode { Asset: HFSMDecision } => owner is TransitionNode,
-        _ => owner != null,
-      });
     }
 
     void Duplicate(List<string> ids) {
@@ -482,19 +486,30 @@ namespace Quantum.BotSDK.Editor {
     }
 
     void ShowNodeMenu(BotGraphNode node) {
-      if (node.IsEntry) {
+      var item = Document.FindNode(node.Name);
+      if (node.IsEntry || item is RootNode) {
         return;
       }
-      var item = Document.FindNode(node.Name);
       _menu.Clear();
+      if (BotTree.HasInnerGraph(item)) {
+        _menu.AddItem("Open Decorators and Services", (int)Command.Open);
+      } else if (item is SharedTreeNode) {
+        _menu.AddItem("Open Document", (int)Command.Open);
+      }
       if (item is StateNode state) {
         _menu.AddItem("Open", (int)Command.Open);
         if (!state.IsDefault) {
           _menu.AddItem("Make Default State", (int)Command.MakeDefault);
         }
       }
-      if (item is StateNode or TransitionSetNode or AssetNode) {
+      if (item is StateNode or TransitionSetNode or AssetNode or SharedTreeNode) {
         _menu.AddItem("Rename...", (int)Command.Rename);
+      }
+      if (item is AssetNode { Asset: { } asset } && BotTree.Family(asset).Length > 0) {
+        _menu.AddItem("Convert to...", (int)Command.Convert);
+      }
+      if (BotTree.ParentLink(Document, item.Id) is { } parent) {
+        _menu.AddItem(parent.Muted ? "Unmute" : "Mute", (int)Command.Mute);
       }
       if (item is StateNode or TransitionSetNode or AssetNode { Asset: AIAction }) {
         _menu.AddItem(item.Muted ? "Unmute" : "Mute", (int)Command.Mute);
@@ -538,11 +553,31 @@ namespace Quantum.BotSDK.Editor {
         case Command.Open when item is StateNode or TransitionNode:
           _editor.Open(id);
           break;
+        case Command.Open when BotTree.HasInnerGraph(item):
+          _editor.Open(id);
+          break;
+        case Command.Open when item is SharedTreeNode shared:
+          _editor.OpenTree(shared.Document);
+          break;
         case Command.Open when item is PortalNode portal && Document.FindNode(portal.Target) != null:
           _editor.ShowItem(portal.Target);
           break;
         case Command.Rename when item is not (PortalNode or VariableNode):
           _editor.AskName(item.Name, name => _editor.Edit("Rename", d => d.FindNode(id).Name = name));
+          break;
+        case Command.Convert when item is AssetNode { Asset: { } asset }:
+          var position = GetLocalMousePosition();
+          _search.Open(PopupPosition(position), BotNodeChoice.Conversions(asset), choice => {
+            _editor.Edit($"Convert to {choice.Name}", d => BotTree.Convert(d, (AssetNode)d.FindNode(id), ((AssetNode)choice.Create()).Asset));
+          });
+          break;
+        case Command.Mute when BotTree.ParentLink(Document, id) is { } parent:
+          _editor.Edit(parent.Muted ? "Unmute" : "Mute", d => {
+            var muted = !BotTree.ParentLink(d, id).Muted;
+            foreach (var link in all.Select(n => BotTree.ParentLink(d, n)).Where(l => l != null)) {
+              link.Muted = muted;
+            }
+          });
           break;
         case Command.MakeDefault:
           _editor.Edit("Make default state", d => BotEdits.MakeDefault(d, (StateNode)d.FindNode(id)));

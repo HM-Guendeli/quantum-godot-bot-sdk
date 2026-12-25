@@ -2,7 +2,7 @@
 
 A port of Photon's **Quantum Bot SDK 3.10.6** (HFSM, behaviour trees and utility theory) from Unity to Godot 4.8 (.NET) with
 the Quantum Godot addon 3.1.1. Work in progress: the simulation runs, and AI documents are
-imported from Unity and compiled. The visual editor handles state machines (HFSM); behaviour trees and utility theory follow. The plan is in
+imported from Unity and compiled. The visual editor handles state machines (HFSM) and behaviour trees (BT); utility theory follows. The plan is in
 `BOT_SDK_PORT_PLAN.md`.
 
 | Folder | Content |
@@ -25,15 +25,19 @@ imported from Unity and compiled. The visual editor handles state machines (HFSM
 An AI document is a `.tres` with a state machine, behaviour tree or utility theory graph. The sample's are in `Collectors/AI/` and
 `Spellcaster/AI/`.
 
-### State machine editor
+### Visual editor
 
 Double-click a document in the FileSystem dock, or open the **Bot SDK** screen beside 2D, 3D and Script. **New...** makes a document.
 
 - Right-click or press Space on the canvas to add a node. A link dropped on an empty place adds a node that fits.
-- Double-click a state or a transition to open it, Escape to go back up. F2 renames, Delete deletes, Ctrl/Cmd+C, V and D copy.
-- A state's last port starts a new transition. Drag the port of an existing transition to lead it elsewhere. Pull a link off an
+- Double-click a node to open what is inside it, Escape to go back up. F2 renames, Delete deletes, Ctrl/Cmd+C, V and D copy.
+- State machines: a state's last port starts a new transition. Drag the port of an existing transition to lead it elsewhere. Pull a link off an
   input to remove it.
-- The tree on the left has the states and the events, blackboard entries, constants and config values. Drag one onto the canvas
+- Behaviour trees run from top to bottom and from left to right: move a node sideways to change when it runs. The numbers show the
+  order. Drag from the port below a node to a child, or to an empty place for a new one. Double-click a composite or leaf for its
+  decorators and services. The right-click menu can mute a node with everything below it, and convert it to another class.
+  A Shared Tree node runs the tree of another document.
+- The tree on the left has the states or tree nodes and the events, blackboard entries, constants and config values. Drag one onto the canvas
   to use it. Select it to edit it in the inspector.
 - **Compile** saves and writes the Quantum assets. Click an error to go to its node.
 

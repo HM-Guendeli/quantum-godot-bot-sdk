@@ -44,6 +44,7 @@ namespace Quantum.BotSDK.Editor {
       var (x, y) = item switch {
         StateNode s when isEntry => (s.EntryX, s.EntryY),
         TransitionNode t when isEntry => (t.EntryX, t.EntryY),
+        AssetNode a when isEntry => (a.EntryX, a.EntryY),
         _ => (item.X, item.Y),
       };
       PositionOffset = new Vector2(x, y) * _scale;
@@ -54,6 +55,15 @@ namespace Quantum.BotSDK.Editor {
           break;
         case TransitionNode transition when isEntry:
           BuildEntry(transition);
+          break;
+        case AssetNode node when isEntry:
+          BuildEntry(node);
+          break;
+        case RootNode:
+          BuildRoot();
+          break;
+        case SharedTreeNode shared:
+          BuildSharedTree(shared);
           break;
         case StateNode state:
           BuildState(state);
@@ -71,14 +81,14 @@ namespace Quantum.BotSDK.Editor {
           BuildAsset(asset);
           break;
         default:
-          Row(new Label { Text = "Not part of a state machine" });
+          Row(new Label { Text = "Cannot be shown here" });
           break;
       }
       if (error != null) {
         BotStyle.SetTitleColor(this, BotStyle.Missing);
         TooltipText = error;
       }
-      if (item.Muted && !isEntry) {
+      if (!isEntry && (item.Muted || BotTree.ParentLink(Document, item.Id) is { Muted: true })) {
         Modulate = new Color(1, 1, 1, 0.45f);
         Title += "  (muted)";
       }
@@ -213,6 +223,15 @@ namespace Quantum.BotSDK.Editor {
           BotStyle.SetTitleColor(this, BotStyle.Action);
           Row(new Label { Text = Title == type.Name ? "" : type.Name, HorizontalAlignment = HorizontalAlignment.Center }, input: BotSlots.In, inputColor: BotStyle.ActionPort,
             output: BotSlots.Next, outputColor: BotStyle.ActionPort);
+          break;
+        case BTComposite or BTLeaf:
+          BuildTreeNode((BTNode)node.Asset, type.Name);
+          break;
+        case BTDecorator:
+          BuildChained(type.Name, BotStyle.Decorator, BotStyle.DecoratorPort);
+          break;
+        case BTService:
+          BuildChained(type.Name, BotStyle.Service, BotStyle.ServicePort);
           break;
         case HFSMDecision:
           BotStyle.SetTitleColor(this, BotStyle.Decision);

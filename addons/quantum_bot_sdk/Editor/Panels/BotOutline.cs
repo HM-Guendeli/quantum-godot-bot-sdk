@@ -14,9 +14,11 @@ namespace Quantum.BotSDK.Editor {
     public const string DragKey = "bot_item";
 
     const string StatesSection = "States";
+    const string TreeSection = "Tree";
 
     enum Command {
       Open,
+      Show,
       Rename,
       Portal,
       ToConfig,
@@ -53,7 +55,7 @@ namespace Quantum.BotSDK.Editor {
           _editor.Inspect(id);
         }
       };
-      ItemActivated += () => Run(Document.FindVariable(Id(GetSelected())) != null ? Command.Rename : Command.Open, Id(GetSelected()));
+      ItemActivated += () => Run(Document.FindVariable(Id(GetSelected())) != null ? Command.Rename : Document.Kind == BotDocumentKind.BT ? Command.Show : Command.Open, Id(GetSelected()));
       ItemEdited += OnItemEdited;
       ItemMouseSelected += (position, button) => {
         if (button == (long)MouseButton.Right) {
@@ -76,8 +78,13 @@ namespace Quantum.BotSDK.Editor {
       Clear();
       if (Document != null) {
         var root = CreateItem();
-        AddStates(Section(root, StatesSection, StatesSection, "Double-click a state or transition to open it"), BotGraphs.Root);
-        foreach (var (scope, title, _, tooltip) in Sections) {
+        var isTree = Document.Kind == BotDocumentKind.BT;
+        if (isTree) {
+          AddTree(Section(root, TreeSection, TreeSection, "The nodes in the order they run. Double-click one to show it."));
+        } else {
+          AddStates(Section(root, StatesSection, StatesSection, "Double-click a state or transition to open it"), BotGraphs.Root);
+        }
+        foreach (var (scope, title, _, tooltip) in Sections.Where(s => !isTree || s.Scope != BotVariableScope.Event)) {
           var section = Section(root, scope.ToString(), title, tooltip);
           section.AddButton(0, GetThemeIcon("Add", "EditorIcons"), tooltipText: "Add");
           foreach (var variable in Document.Variables.Where(v => v.Scope == scope)) {
@@ -108,6 +115,37 @@ namespace Quantum.BotSDK.Editor {
         }
         AddStates(item, state.Id);
       }
+    }
+
+    void AddTree(TreeItem section) {
+      var added = new HashSet<string>();
+      foreach (var root in Document.Nodes.OfType<RootNode>()) {
+        AddTreeNode(section, root, added);
+      }
+      foreach (var top in Document.Nodes.Where(n => BotTree.IsChild(n) && BotTree.ParentLink(Document, n.Id) == null)) {
+        var item = AddTreeNode(section, top, added);
+        item.SetText(0, $"{item.GetText(0)} (not linked)");
+        item.SetCustomColor(0, BotStyle.OpenPort);
+      }
+    }
+
+    TreeItem AddTreeNode(TreeItem parent, BotNode node, HashSet<string> added) {
+      added.Add(node.Id);
+      var item = Item(parent, node.Id, $"{(_editor.OrderOf(node.Id) is { } order ? $"{order}  " : "")}{node.Name}");
+      Emphasize(item, node);
+      if (node is not RootNode && _editor.OrderOf(node.Id) == null) {
+        // It never runs: it, or a node above it, is muted or not linked.
+        item.SetCustomColor(0, BotStyle.OpenPort);
+      }
+      foreach (var (slot, sign, color) in new[] { (BotSlots.Decorators, "◆", BotStyle.DecoratorPort), (BotSlots.Services, "↻", BotStyle.ServicePort) }) {
+        foreach (var chained in BotTree.Chain(Document, node.Id, slot)) {
+          Item(item, chained.Id, $"{sign} {chained.Name}").SetCustomColor(0, color);
+        }
+      }
+      foreach (var child in BotTree.Children(Document, node.Id).Where(c => !added.Contains(c.Id))) {
+        AddTreeNode(item, child, added);
+      }
+      return item;
     }
 
     /// <summary>Marks the open graph, and muted items.</summary>
@@ -189,7 +227,19 @@ namespace Quantum.BotSDK.Editor {
         }
         _menu.AddItem("Delete", (int)Command.Delete);
       } else if (Document.FindNode(_menuItem) is { } node) {
-        _menu.AddItem("Open", (int)Command.Open);
+        if (Document.Kind == BotDocumentKind.BT) {
+          _menu.AddItem("Show", (int)Command.Show);
+        }
+        if (node is RootNode) {
+          _menu.ResetSize();
+          _menu.Popup(new Rect2I(BotStyle.PopupPosition(this, position), Vector2I.Zero));
+          return;
+        }
+        if (node is StateNode or TransitionNode) {
+          _menu.AddItem("Open", (int)Command.Open);
+        } else if (BotTree.HasInnerGraph(node)) {
+          _menu.AddItem("Open Decorators and Services", (int)Command.Open);
+        }
         _menu.AddItem("Rename", (int)Command.Rename);
         if (node is StateNode && Document.FindNode(_editor.Graph) is not TransitionNode) {
           _menu.AddItem("Create Portal to This State Here", (int)Command.Portal);
@@ -210,6 +260,9 @@ namespace Quantum.BotSDK.Editor {
       switch (command) {
         case Command.Open:
           _editor.Open(id);
+          break;
+        case Command.Show:
+          _editor.ShowItem(id);
           break;
         case Command.Rename:
           // The mouse button that asked for it is still down.

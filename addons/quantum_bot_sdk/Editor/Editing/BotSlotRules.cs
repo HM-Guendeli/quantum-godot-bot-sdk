@@ -13,6 +13,12 @@ namespace Quantum.BotSDK.Editor {
     Actions,
     Decision,
     Value,
+    /// <summary>A parent and its child in a behaviour tree.</summary>
+    Tree,
+    /// <summary>A chain of decorators.</summary>
+    Decorators,
+    /// <summary>A chain of services.</summary>
+    Services,
   }
 
   /// <summary>Which links the compiler takes, for the editor to refuse the others while they are drawn.</summary>
@@ -30,8 +36,17 @@ namespace Quantum.BotSDK.Editor {
     public static bool IsKey(FieldInfo field) => field.FieldType == typeof(AIBlackboardValueKey);
 
     public static BotSlotKind KindOf(BotNode node, string slot) => slot switch {
-      BotSlots.OnEnter or BotSlots.OnUpdate or BotSlots.OnExit or BotSlots.Next => BotSlotKind.Actions,
-      BotSlots.In => node is AssetNode ? BotSlotKind.Actions : BotSlotKind.Flow,
+      BotSlots.OnEnter or BotSlots.OnUpdate or BotSlots.OnExit => BotSlotKind.Actions,
+      BotSlots.Children => BotSlotKind.Tree,
+      BotSlots.Decorators => BotSlotKind.Decorators,
+      BotSlots.Services => BotSlotKind.Services,
+      BotSlots.In or BotSlots.Next => node switch {
+        AssetNode { Asset: BTDecorator } => BotSlotKind.Decorators,
+        AssetNode { Asset: BTService } => BotSlotKind.Services,
+        AssetNode { Asset: BTNode } or SharedTreeNode => BotSlotKind.Tree,
+        AssetNode => BotSlotKind.Actions,
+        _ => BotSlotKind.Flow,
+      },
       BotSlots.Decision => BotSlotKind.Decision,
       BotSlots.Result => node is AssetNode { Asset: HFSMDecision } ? BotSlotKind.Decision : BotSlotKind.Value,
       _ => slot.StartsWith(BotSlots.DecisionsPrefix, StringComparison.Ordinal) ? BotSlotKind.Decision : BotSlotKind.Value,
@@ -48,6 +63,26 @@ namespace Quantum.BotSDK.Editor {
       }
       var field = target is AssetNode { Asset: { } asset } ? Fields(asset).FirstOrDefault(f => f.Name == toSlot) : null;
       return field != null && CanFeed(document, source, fromSlot, field);
+    }
+
+    /// <summary>Whether a node makes sense in a graph of a document.</summary>
+    public static bool BelongsIn(BotDocument document, string graph, BotNode node) {
+      var owner = document.FindNode(BotEdits.Owner(graph));
+      if (document.Kind == BotDocumentKind.BT) {
+        return node switch {
+          AssetNode { Asset: BTDecorator or BTService } => owner != null,
+          AssetNode { Asset: BTNode } or SharedTreeNode => owner == null,
+          VariableNode or AssetNode { Asset: AIFunction or null } => true,
+          _ => false,
+        };
+      }
+      return node switch {
+        StateNode or TransitionNode or TransitionSetNode or PortalNode => owner is not TransitionNode,
+        AssetNode { Asset: AIAction } => owner is StateNode,
+        AssetNode { Asset: HFSMDecision } => owner is TransitionNode,
+        VariableNode or AssetNode { Asset: AIFunction or null } => owner != null,
+        _ => false,
+      };
     }
 
     /// <summary>Whether a transition can lead to a node.</summary>
@@ -121,7 +156,10 @@ namespace Quantum.BotSDK.Editor {
           }
           yield return BotSlots.Value;
           break;
-        case AssetNode { Asset: AIAction }:
+        case RootNode or AssetNode { Asset: BTComposite }:
+          yield return BotSlots.Children;
+          break;
+        case AssetNode { Asset: AIAction or BTDecorator or BTService }:
           yield return BotSlots.Next;
           break;
         case AssetNode { Asset: HFSMDecision or AIFunction }:
@@ -131,10 +169,13 @@ namespace Quantum.BotSDK.Editor {
     }
 
     public static IEnumerable<string> Inputs(BotDocument document, BotNode node) {
+      if (node is SharedTreeNode) {
+        yield return BotSlots.In;
+      }
       if (node is not AssetNode { Asset: { } asset }) {
         yield break;
       }
-      if (asset is AIAction) {
+      if (asset is AIAction or BTNode or BTService) {
         yield return BotSlots.In;
       }
       if (asset is HFSMLogicalDecision) {

@@ -129,7 +129,7 @@ empty space to create a node, and finding the connection under the mouse (for tr
 - **Shared**: fuzzy node search, left panels with drag and drop, sticky notes, undo through `EditorUndoRedoManager`,
   compile this / compile all, errors that jump to the node.
 
-**Main unknown:** `GraphNode` ports are on the left and right only, while Bot SDK draws behaviour trees top-down. A top-down
+**Main unknown (solved in M4):** `GraphNode` ports are on the left and right only, while Bot SDK draws behaviour trees top-down. A top-down
 view needs overrides of the port drawing, hit zones and connection lines. Try this first in M4; the fallback is a
 left-to-right tree with order from top to bottom, where import swaps the x and y positions.
 
@@ -201,6 +201,14 @@ What it showed:
 - The screen is an `EditorDock`, new in Godot 4.8, and can be a window of its own.
 - Documents have an order (see M2), but the editor does not show or change it: at equal priority the older transition wins.
 - Comments and notes are kept and copied, but not drawn before M7.
+
+**M4 is done**: the same with `CollectorBT`, drawn from top to bottom as in Unity. What it showed:
+
+- The top-down view needed no fallback. Godot 4.8 lets a script draw ports, decide where they are grabbed and shape the lines. A
+  tree port keeps the place Godot calculates at the side, and is drawn and grabbed at the top or bottom.
+- Decorators and services start at one node in the inner graph, where Unity has two.
+- Muting a node mutes the link to its parent, as in Unity. Single decorators and services cannot be muted, in Unity neither.
+- "Convert to..." works for every node with a class. Links and values that do not fit the new class are dropped.
 
 ## Risks
 

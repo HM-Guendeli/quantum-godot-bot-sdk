@@ -9,11 +9,19 @@ namespace Quantum.BotSDK.Editor {
   public sealed record BotNodeChoice(string Name, string Category, string Tooltip, Func<BotNode> Create) {
     static readonly Lazy<QuantumTypeTable> Types = new(() => new QuantumTypeTable());
 
-    /// <summary>What can be added to a graph of an HFSM document.</summary>
+    /// <summary>What can be added to a graph of an HFSM or BT document.</summary>
     public static List<BotNodeChoice> For(BotDocument document, string graph) {
       var choices = new List<BotNodeChoice>();
       var owner = document.FindNode(BotEdits.Owner(graph));
-      if (owner is not TransitionNode) {
+      var isTree = document.Kind == BotDocumentKind.BT;
+      if (isTree && owner == null) {
+        choices.AddRange(Classes<BTComposite>("Composites"));
+        choices.AddRange(Classes<BTLeaf>("Leaves"));
+        choices.Add(new("Shared Tree", "Composites", "Runs the tree of another document in this place.", () => new SharedTreeNode { Name = "SharedTree" }));
+      } else if (isTree) {
+        choices.AddRange(Classes<BTDecorator>("Decorators"));
+        choices.AddRange(Classes<BTService>("Services"));
+      } else if (owner is not TransitionNode) {
         choices.Add(new("State", "States", "A state. A state inside another one runs together with it.", () => new StateNode { Name = "NewState" }));
         choices.Add(new("Transition Set", "States", "Transitions that several states share: lead a transition of each state here.",
           () => new TransitionSetNode { Name = "TransitionSet" }));
@@ -27,17 +35,24 @@ namespace Quantum.BotSDK.Editor {
       if (owner is TransitionNode) {
         choices.AddRange(Classes<HFSMDecision>("Decisions"));
       }
-      if (owner != null) {
+      if (isTree || owner != null) {
         choices.AddRange(Classes<AIFunction>("Functions"));
-        choices.AddRange(document.Variables.OrderBy(v => v.Scope).ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+        choices.AddRange(document.Variables.Where(v => !isTree || v.Scope != BotVariableScope.Event).OrderBy(v => v.Scope).ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
           .Select(v => new BotNodeChoice(v.Name, v.Scope.ToString(), "", () => new VariableNode { Name = v.Name, Variable = v.Id })));
       }
       return choices;
     }
 
-    static IEnumerable<BotNodeChoice> Classes<T>(string category) where T : BotSDKAsset {
-      return Types.Value.GetConcreteTypes(typeof(T))
-        .Where(t => t != typeof(AIFunction) && !t.IsDefined(typeof(BotSDKHiddenAttribute), false))
+    /// <summary>The classes that a node can be converted to.</summary>
+    public static List<BotNodeChoice> Conversions(AssetObject asset) {
+      return BotTree.Family(asset).SelectMany(f => Classes(f, "Convert to")).Where(c => c.Name != asset.GetType().Name).ToList();
+    }
+
+    static IEnumerable<BotNodeChoice> Classes<T>(string category) where T : BotSDKAsset => Classes(typeof(T), category);
+
+    static IEnumerable<BotNodeChoice> Classes(Type type, string category) {
+      return Types.Value.GetConcreteTypes(type)
+        .Where(t => t != typeof(AIFunction) && t != typeof(BTRoot) && !t.IsDefined(typeof(BotSDKHiddenAttribute), false))
         .Select(t => new BotNodeChoice(t.Name, t.GetCustomAttribute<BotSDKCategoryAttribute>()?.Name is { Length: > 0 } own ? $"{category}/{own}" : category,
           t.GetCustomAttribute<BotSDKTooltipAttribute>()?.Text ?? "", () => new AssetNode { Name = t.Name, Asset = NewAsset(t) }))
         .OrderBy(c => c.Category, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase);

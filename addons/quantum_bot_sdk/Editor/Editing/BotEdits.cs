@@ -66,11 +66,11 @@ namespace Quantum.BotSDK.Editor {
     }
 
     /// <summary>
-    /// Deletes nodes with everything inside them, their links and their transitions. When a default state goes, the first
+    /// Deletes nodes with everything inside them, their links and their transitions. The root of a tree stays. When a default state goes, the first
     /// state left in its graph takes its place.
     /// </summary>
     public static void Delete(BotDocument document, IEnumerable<string> ids) {
-      var gone = ids.ToHashSet();
+      var gone = ids.Where(id => document.FindNode(id) is not RootNode).ToHashSet();
       for (var count = -1; count != gone.Count;) {
         count = gone.Count;
         gone.UnionWith(Inside(document, gone));
@@ -99,7 +99,8 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Links two slots. A slot that takes one link loses the one it had.</summary>
     public static BotLink Connect(BotDocument document, string from, string fromSlot, string to, string toSlot) {
-      document.Links.RemoveAll(l => (l.To == to && l.ToSlot == toSlot) || (l.From == from && l.FromSlot == fromSlot && IsChain(fromSlot)));
+      var isSingle = IsChain(fromSlot) || document.FindNode(from) is RootNode;
+      document.Links.RemoveAll(l => (l.To == to && l.ToSlot == toSlot) || (l.From == from && l.FromSlot == fromSlot && isSingle));
       var link = new BotLink { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot };
       document.Links.Add(link);
       return link;
@@ -157,7 +158,7 @@ namespace Quantum.BotSDK.Editor {
     /// they use. The ids are still the old ones.
     /// </summary>
     public static BotDocument Copy(BotDocument document, IEnumerable<string> ids) {
-      var top = ids.ToHashSet();
+      var top = ids.Where(id => document.FindNode(id) is not RootNode).ToHashSet();
       top.UnionWith(document.Nodes.OfType<TransitionNode>().Where(t => top.Contains(t.From) && top.Contains(t.To)).Select(t => t.Id).ToList());
       var all = Inside(document, top);
       all.UnionWith(top);
