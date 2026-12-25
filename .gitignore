@@ -1,0 +1,27 @@
+# Godot
+.godot/
+/android/
+*.tmp
+
+# Build output of the simulation and its tests
+/Quantum.Dotnet/*/bin/
+/Quantum.Dotnet/*/obj/
+/addons/quantum/Build/obj/
+TestResult.xml
+
+# Quantum's and Photon's prebuilt libraries are part of the addon
+!/addons/quantum/Sdk/Lib/Debug/
+!/addons/quantum/Sdk/Lib/Release/
+!/addons/quantum/Sdk/Lib/*/*.pdb
+!/addons/quantum/PhotonClient/Debug/
+!/addons/quantum/PhotonClient/Release/
+
+# Exported games
+/Export/*
+!/Export/.gdignore
+
+# IDE and OS
+.idea/
+.vs/
+*.user
+.DS_Store

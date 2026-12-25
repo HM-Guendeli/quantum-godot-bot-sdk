@@ -1,0 +1,6 @@
+# Normalize EOL for all files that Git considers text files.
+* text=auto eol=lf
+/QuantumUser/Simulation/Generated/*.cs text eol=crlf
+/addons/quantum/Sdk/** -text
+/addons/quantum/NUnit/** -text
+/addons/quantum/PhotonClient/** -text
