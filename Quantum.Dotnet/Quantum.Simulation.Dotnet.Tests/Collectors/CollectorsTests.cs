@@ -16,13 +16,13 @@ namespace Quantum.Tests {
     static readonly AssetGuid Systems = new(428457975628069726);
     static readonly AssetGuid Collectible = new(1346439717783882492);
     static readonly AssetGuid Player = new(1364587925268384905);
-    static readonly AssetGuid HfsmBot = new(1494248031822376232);
-    static readonly AssetGuid BtBot = new(1518205368992566814);
+    internal static readonly AssetGuid HfsmBot = new(1494248031822376232);
+    internal static readonly AssetGuid BtBot = new(1518205368992566814);
     static readonly AssetGuid Hfsm = new(455499016088207535);
     static readonly AssetGuid HfsmBlackboard = new(498242343966886961);
     static readonly AssetGuid BreakTime = new(2080849756953184934);
 
-    static FrameEmulator Create(Action<RuntimeConfig> change, params AssetGuid[] bots) {
+    internal static FrameEmulator Create(Action<RuntimeConfig> change, params AssetGuid[] bots) {
       var assets = AssetFiles.LoadAll();
       var runtimeConfig = new RuntimeConfig { Seed = 7 };
       ref var config = ref runtimeConfig.CollectorsSampleConfig;

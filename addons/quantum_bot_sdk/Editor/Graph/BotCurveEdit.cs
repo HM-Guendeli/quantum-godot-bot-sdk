@@ -53,6 +53,9 @@ namespace Quantum.BotSDK.Editor {
 
     public BotCurveKey[] Keys => _keys;
 
+    /// <summary>What the watched agent got from the curve last, or null.</summary>
+    BotDebugCurve? _live;
+
     /// <summary>Called with the new keys after a change by the user.</summary>
     public Action<BotCurveKey[]> KeysChanged;
 
@@ -78,6 +81,14 @@ namespace Quantum.BotSDK.Editor {
       Selected = Math.Min(Selected, keys.Length - 1);
       Fit();
       QueueRedraw();
+    }
+
+    /// <summary>Marks the input that a running agent has, and shows its score.</summary>
+    public void ShowLive(BotDebugCurve? live) {
+      if (_live != live) {
+        _live = live;
+        QueueRedraw();
+      }
     }
 
     // ---- places ----
@@ -150,6 +161,12 @@ namespace Quantum.BotSDK.Editor {
       }
       points.Add(new Vector2(Size.X, ToView(0, _keys.Length > 0 ? _keys[^1].Value : 0).Y));
       DrawPolyline(points.ToArray(), BotStyle.CurveLine, 1.5f * _scale, true);
+      if (_live is { } live && _keys.Length > 0) {
+        // Inputs outside of the curve count as its ends.
+        var x = Mathf.Clamp(ToView(live.Input * _keys[^1].Time, 0).X, _scale, Size.X - _scale);
+        DrawLine(new Vector2(x, 0), new Vector2(x, Size.Y), BotStyle.Active, 2 * _scale);
+        DrawString(GetThemeDefaultFont(), new Vector2(0, 11 * _scale), Text(live.Score), HorizontalAlignment.Right, Size.X - 4 * _scale, (int)(10 * _scale), BotStyle.Active);
+      }
       if (!IsEditable) {
         return;
       }

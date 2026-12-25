@@ -2,12 +2,12 @@
 
 A port of Photon's **Quantum Bot SDK 3.10.6** (HFSM, behaviour trees and utility theory) from Unity to Godot 4.8 (.NET) with
 the Quantum Godot addon 3.1.1. Work in progress: the simulation runs, and AI documents are
-imported from Unity, edited in a visual editor and compiled. The debugger follows. The plan is in `BOT_SDK_PORT_PLAN.md`.
+imported from Unity, edited in a visual editor, compiled and debugged in the running game. The plan is in `BOT_SDK_PORT_PLAN.md`.
 
 | Folder | Content |
 |---|---|
 | `QuantumUser/Simulation/BotSDK/` | The Bot SDK's simulation, as Photon ships it. Changed lines have a `Quantum Godot:` comment. |
-| `addons/quantum_bot_sdk/` | The Godot part: AI documents, their visual editor and compiler, the import of Unity's documents, and `BotSDKDebugger`, which marks a bot's view for the debugger. |
+| `addons/quantum_bot_sdk/` | The Godot part: AI documents, their visual editor and compiler, the debugger, and the import of Unity's documents. |
 | `Collectors/`, `QuantumUser/Simulation/Collectors/` | The Collectors sample: bots carry jewels to a box. |
 | `Spellcaster/`, `QuantumUser/Simulation/Spellcaster/` | The Spellcaster sample: a spellcaster defends a castle with utility theory (UT). |
 | `QuantumUser/Resources/DB/CircuitExport/` | The assets compiled from the documents. Do not edit them. |
@@ -43,6 +43,27 @@ Double-click a document in the FileSystem dock, or open the **Bot SDK** screen b
 - The tree on the left has the states, tree nodes or considerations and the events, blackboard entries, constants and config values. Drag one onto the canvas
   to use it. Select it to edit it in the inspector.
 - **Compile** saves and writes the Quantum assets. Click an error to go to its node.
+
+### Watch a running bot
+
+Run the game from the editor and go to the **Bot SDK** screen: **Running Agents** at the lower left lists the agents of all running
+instances. Click one to open its document, which then shows what the agent does:
+
+- State machines: the current state with the states around it, and the last three transitions, the latest in the strongest colour.
+- Behaviour trees: yellow runs, green succeeded, red failed, violet was aborted. Decorators show their last check, services how much of
+  their interval has passed. A tree that ends in each frame shows the results of its last run.
+- Utility theory: the chosen considerations, with rank, score and cooldown above each one that was looked at. The line in a response curve is
+  the current input, the number its score.
+- The outline shows the values of the blackboard.
+
+**View** selects the agent's view node in the Remote scene tree. To see game and graph at once, let the Bot SDK screen float in a window of its own.
+The document can be edited meanwhile, but the game runs what was compiled before it started.
+
+All HFSM, BT and UT agents are listed. `BotSDKDebuggerSystem.AddToDebugger(frame, entity, agent, "Team A/Guard")` gives one a name; slashes make
+groups. An agent in a component of your own is listed when it is added this way.
+
+The game's side is the autoload `BotSDKRuntime`, which the plugin registers. It only works with Godot's debugger connected and is empty in
+release exports.
 
 ### Import and compile
 

@@ -15,11 +15,12 @@ namespace Quantum.BotSDK.Editor {
 
     readonly MenuButton _documents = new() { Text = NoDocument, Flat = false, TooltipText = "The AI documents of the project" };
     readonly HBoxContainer _path = new();
-    readonly Label _hint = new() { Text = "Open an AI document from the list above or the FileSystem dock.", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = SizeFlags.ExpandFill };
+    readonly Label _hint = new() { Text = "Open an AI document from the list above or the FileSystem dock.", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     readonly HSplitContainer _content = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     readonly ItemList _messages = new() { Visible = false, CustomMinimumSize = new Vector2(0, 110) };
     readonly ConfirmationDialog _nameDialog = new() { Title = "Rename" };
     readonly LineEdit _nameText = new();
+    readonly VSplitContainer _side = new();
     readonly BotOutline _outline = new();
 
     /// <summary>The errors of the last compilation, by node.</summary>
@@ -51,6 +52,12 @@ namespace Quantum.BotSDK.Editor {
     bool _centerWhenReady;
 
     public BotCanvas Canvas { get; } = new();
+
+    /// <summary>The agents of the running games.</summary>
+    public BotAgents Agents { get; } = new();
+
+    /// <summary>What the watched agent does in the open document, or null.</summary>
+    public BotLive Live { get; private set; }
 
     public BotDocumentAsset Asset { get; private set; }
 
@@ -90,12 +97,15 @@ namespace Quantum.BotSDK.Editor {
       var path = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever };
       path.AddChild(_path);
       AddChild(path);
-      AddChild(_hint);
       AddChild(_content);
       AddChild(_messages);
-      _content.AddChild(_outline);
+      _side.AddChild(_outline);
+      _side.AddChild(Agents);
+      _content.AddChild(_side);
       _content.AddChild(Canvas);
+      _content.AddChild(_hint);
       _outline.Setup(this);
+      Agents.Setup(this);
       Canvas.Setup(this);
 
       _nameDialog.AddChild(_nameText);
@@ -134,12 +144,15 @@ namespace Quantum.BotSDK.Editor {
       }
     }
 
-    void OpenDocument(string path) {
-      if (ResourceLoader.Load(path) is BotDocumentAsset asset) {
-        EditorInterface.Singleton.EditResource(asset);
-      } else {
+    public BotDocumentAsset OpenDocument(string path) {
+      if (ResourceLoader.Load(path) is not BotDocumentAsset asset) {
         Toast($"{path} is not an AI document.");
+        return null;
       }
+      if (asset != Asset) {
+        EditorInterface.Singleton.EditResource(asset);
+      }
+      return asset;
     }
 
     /// <summary>Shows a document. Null closes the open one.</summary>
@@ -319,8 +332,7 @@ namespace Quantum.BotSDK.Editor {
     void Refresh() {
       _isRefreshQueued = false;
       var canEdit = Document != null;
-      _hint.Visible = !canEdit;
-      _content.Visible = canEdit;
+      UpdateLayout();
       if (canEdit && Graph != BotGraphs.Root && GraphOwner == null) {
         Graph = BotGraphs.Root;
       }
@@ -332,6 +344,7 @@ namespace Quantum.BotSDK.Editor {
       _order = Document.Kind == BotDocumentKind.BT ? BotTree.Order(Document) : new Dictionary<string, int>();
       _outline.Refresh();
       Canvas.Rebuild(_errors);
+      ShowLive();
       if (_selectWhenReady.Length > 0) {
         Canvas.SelectOnly(_selectWhenReady);
         _selectWhenReady = Array.Empty<string>();
@@ -344,6 +357,24 @@ namespace Quantum.BotSDK.Editor {
         _centerWhenReady = false;
         CenterLater();
       }
+    }
+
+    /// <summary>Shows the parts that there is something for.</summary>
+    public void UpdateLayout() {
+      _hint.Visible = Document == null;
+      Canvas.Visible = _outline.Visible = Document != null;
+      _side.Visible = _outline.Visible || Agents.Visible;
+    }
+
+    /// <summary>Shows what the watched agent does now.</summary>
+    public void ShowLive() {
+      // A queued refresh does it, when the canvas and the outline are of this document.
+      if (_isRefreshQueued || (Live == null && !Agents.IsWatching)) {
+        return;
+      }
+      Live = Agents.LiveOf(Document);
+      _outline.ShowLive();
+      Canvas.ShowLive();
     }
 
     /// <summary>The nodes know their sizes only after the containers have run.</summary>

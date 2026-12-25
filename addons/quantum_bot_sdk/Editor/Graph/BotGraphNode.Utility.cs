@@ -33,7 +33,7 @@ namespace Quantum.BotSDK.Editor {
       Row(GraphButton("Commitment", BotGraphs.Commitment, "A function that keeps the agent at this consideration"));
       AddSource(BotSlots.Commitment);
 
-      var curves = Document.Nodes.OfType<AssetNode>().Where(n => n.Graph == id + BotGraphs.Curves && n.Asset is ResponseCurve && !n.Muted).ToList();
+      var curves = BotLive.CurvesOf(Document, id).ToList();
       Row(GraphButton($"Response Curves ({curves.Count})", BotGraphs.Curves, "Their scores are multiplied. Without any, the score is the base score."));
       if (!node.Collapsed) {
         foreach (var curve in curves) {
@@ -44,6 +44,7 @@ namespace Quantum.BotSDK.Editor {
           var row = Labeled($"{factor}{(input == null ? "(no input)" : _editor.NameOf(input.Id))}", "", view);
           Row(row);
           view.SetKeys(BotCurves.KeysOf(asset.Curve));
+          _liveCurves.Add((curve.Id, view));
         }
       }
       AddCollapseButton(node.Collapsed);
@@ -83,6 +84,7 @@ namespace Quantum.BotSDK.Editor {
       var id = _item.Id;
       var edit = new BotCurveEdit { IsEditable = true, CustomMinimumSize = new Vector2(270, 130) * _scale };
       Row(edit);
+      _liveCurves.Add((id, edit));
       edit.SetKeys(BotCurves.KeysOf(asset.Curve));
       edit.KeysChanged = keys => _editor.Edit("Change curve", d => {
         var curve = (ResponseCurve)((AssetNode)d.FindNode(id)).Asset;

@@ -19,6 +19,9 @@ namespace Quantum.BotSDK.Editor {
     const string CompileArgument = "--bot-compile";
     const string DefaultFolder = "res://QuantumUser/BotDocuments";
 
+    const string RuntimeAutoload = "BotSDKRuntime";
+    const string RuntimeAutoloadPath = "res://addons/quantum_bot_sdk/Runtime/Debugger/BotSDKRuntime.cs";
+
     /// <summary>Frames in a row without a scan before the command line runs or quits.</summary>
     const int IdleFrames = 10;
 
@@ -27,6 +30,9 @@ namespace Quantum.BotSDK.Editor {
 
     /// <summary>Holds <see cref="_editor"/> as a tab beside 2D, 3D and Script, or in a window of its own.</summary>
     EditorDock _dock;
+
+    /// <summary>Stays across an assembly reload, with what it knows of the running games.</summary>
+    BotDebugger _debugger;
 
     /// <summary>What the graph editor showed, across an assembly reload. Godot keeps the documents themselves.</summary>
     BotDocumentAsset _reloadDocument;
@@ -48,6 +54,12 @@ namespace Quantum.BotSDK.Editor {
       });
       ProjectSettings.SetAsBasic(BotDocumentFiles.OutputFolderSetting, true);
 
+      _debugger = new BotDebugger();
+      AddDebuggerPlugin(_debugger);
+      // Not in _EnablePlugin: projects that had the plugin before it had an autoload need it too.
+      if (!ProjectSettings.HasSetting($"autoload/{RuntimeAutoload}")) {
+        AddAutoloadSingleton(RuntimeAutoload, RuntimeAutoloadPath);
+      }
       CreateEditor();
       AddToolMenuItem(ImportItem, Callable.From(PickDocuments));
       AddToolMenuItem(CompileItem, Callable.From(CompileAll));
@@ -55,8 +67,12 @@ namespace Quantum.BotSDK.Editor {
       _arguments = OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--bot-", System.StringComparison.Ordinal)).ToList();
     }
 
+    public override void _DisablePlugin() => RemoveAutoloadSingleton(RuntimeAutoload);
+
     public override void _ExitTree() {
       RemoveEditor();
+      RemoveDebuggerPlugin(_debugger);
+      _debugger = null;
       RemoveToolMenuItem(ImportItem);
       RemoveToolMenuItem(CompileItem);
       _files?.QueueFree();
@@ -76,6 +92,8 @@ namespace Quantum.BotSDK.Editor {
         AllowSwitchScreen = true,
       };
       _dock.AddChild(_editor);
+      _editor.Agents.Connect(_debugger);
+      _debugger.Connect(_editor.Agents);
       AddDock(_dock);
     }
 
