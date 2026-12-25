@@ -106,6 +106,12 @@ namespace Quantum.BotSDK.Editor {
       _content.AddChild(_hint);
       _outline.Setup(this);
       Agents.Setup(this);
+      // Deferred: the canvas hears of it before its nodes count as visible.
+      Canvas.VisibilityChanged += () => {
+        if (Canvas.IsVisibleInTree()) {
+          CallDeferred(MethodName.ShowLive);
+        }
+      };
       Canvas.Setup(this);
 
       _nameDialog.AddChild(_nameText);
@@ -370,6 +376,10 @@ namespace Quantum.BotSDK.Editor {
     public void ShowLive() {
       // A queued refresh does it, when the canvas and the outline are of this document.
       if (_isRefreshQueued || (Live == null && !Agents.IsWatching)) {
+        return;
+      }
+      // Hidden rows have no ports for Godot. Asking a node for one now would leave it without ports when it is shown again.
+      if (!Canvas.IsVisibleInTree()) {
         return;
       }
       Live = Agents.LiveOf(Document);
