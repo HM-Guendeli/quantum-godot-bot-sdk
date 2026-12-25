@@ -12,17 +12,17 @@ config_version=5
 
 config/name="Quantum Godot Bot SDK"
 run/main_scene="res://Collectors/Collectors.tscn"
-config/features=PackedStringArray("4.8", "Forward Plus")
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+QuantumRuntime="*res://addons/quantum/Runtime/QuantumRuntime.cs"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-
-[autoload]
-
-QuantumRuntime="*res://addons/quantum/Runtime/QuantumRuntime.cs"
 
 [dotnet]
 
