@@ -180,6 +180,19 @@ M1 can reuse the asset part of the converter from the Skills port (`git archive 
 
 HFSM comes first because its sub-graphs, slots and panels are reused by the other two.
 
+### Status
+
+**M2 is done**: the three imported documents compile to Unity's 88 assets with no difference in any field, curve samples included.
+What it showed:
+
+- Unity's compiler goes through nodes in the order of its internal tree, not by id. It decides between transitions of equal
+  priority, so our documents have an order of their own, and the import takes over Unity's.
+- Our documents are simpler than Unity's: no root, container or variable data nodes, and a transition is one node.
+- Muted actions leave no empty entry in the action list, and muted behaviour tree links are left out. Unity does neither.
+- Not done: weighted curve tangents give a warning on import instead of keeping Unity's samples, and nothing warns that
+  state history works with at most 8 states.
+- A node whose class is missing keeps its values in our documents, but not during the import from Unity.
+
 ## Risks
 
 1. **Reference data is one version line older** (3.9.3 against 3.10.6). A difference may come from a changed compiler, so each one is
