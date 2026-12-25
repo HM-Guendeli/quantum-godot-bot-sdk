@@ -1,0 +1,443 @@
+#if TOOLS
+namespace Quantum.BotSDK.Editor {
+  using System;
+  using System.Collections.Generic;
+  using System.Linq;
+  using Godot;
+
+  /// <summary>
+  /// The "Bot SDK" screen: the graph editor for AI documents. It shows one document at a time and keeps the changed
+  /// ones until they are saved. Every change goes through <see cref="Edit"/>, which makes it undoable.
+  /// </summary>
+  [Tool]
+  public partial class BotEditor : VBoxContainer {
+    const string NoDocument = "(no document)";
+
+    readonly MenuButton _documents = new() { Text = NoDocument, Flat = false, TooltipText = "The AI documents of the project" };
+    readonly HBoxContainer _path = new();
+    readonly Label _hint = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = SizeFlags.ExpandFill };
+    readonly HSplitContainer _content = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+    readonly ItemList _messages = new() { Visible = false, CustomMinimumSize = new Vector2(0, 110) };
+    readonly ConfirmationDialog _nameDialog = new() { Title = "Rename" };
+    readonly LineEdit _nameText = new();
+    readonly BotOutline _outline = new();
+
+    /// <summary>The errors of the last compilation, by node.</summary>
+    readonly Dictionary<string, string> _errors = new();
+    List<BotCompilerMessage> _shownMessages = new();
+    List<string> _paths = new();
+
+    /// <summary>The documents with unsaved changes. The references keep Godot from dropping them.</summary>
+    readonly List<BotDocumentAsset> _changed = new();
+
+    /// <summary>When the open file was last read or written, to notice changes from outside.</summary>
+    readonly Dictionary<string, ulong> _times = new();
+
+    EditorFileDialog _newDialog;
+    Action<string> _named;
+    BotInspected _inspected;
+    string[] _selectWhenReady = Array.Empty<string>();
+    int _restores;
+    bool _isQuiet;
+    bool _isRefreshQueued;
+    bool _isRefreshAfterDrag;
+    bool _centerWhenReady;
+
+    public BotCanvas Canvas { get; } = new();
+
+    public BotDocumentAsset Asset { get; private set; }
+
+    /// <summary>The graph on the canvas (<see cref="BotGraphs"/>).</summary>
+    public string Graph { get; private set; } = BotGraphs.Root;
+
+    public BotDocument Document => Asset?.Document;
+
+    public override void _Ready() {
+      Name = "BotSDK";
+      SizeFlagsVertical = SizeFlags.ExpandFill;
+      SizeFlagsHorizontal = SizeFlags.ExpandFill;
+      var bar = new HBoxContainer();
+      bar.AddChild(_documents);
+      bar.AddChild(ToolButton("New...", "Create an HFSM document", ShowNewDialog));
+      bar.AddChild(ToolButton("Save", "Save the changed documents. Godot's Save does it too.", () => SaveAll()));
+      bar.AddChild(new VSeparator());
+      bar.AddChild(ToolButton("Add Node", "Also: right-click or Space on the canvas", () => Canvas.AddNode(Canvas.Size / 2)));
+      bar.AddChild(ToolButton("Center", "Show the whole graph", () => Canvas.Center()));
+      bar.AddChild(new VSeparator());
+      bar.AddChild(_path);
+      bar.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+      bar.AddChild(ToolButton("Compile", "Save this document and write its Quantum assets", () => {
+        if (Asset != null) {
+          Compile(new List<string> { Asset.ResourcePath });
+        }
+      }));
+      bar.AddChild(ToolButton("Compile All", "Save and compile all documents of the project", () => Compile(BotDocumentFiles.List())));
+      AddChild(bar);
+      AddChild(_hint);
+      AddChild(_content);
+      AddChild(_messages);
+      _content.AddChild(_outline);
+      _content.AddChild(Canvas);
+      _outline.Setup(this);
+      Canvas.Setup(this);
+
+      _nameDialog.AddChild(_nameText);
+      _nameDialog.RegisterTextEnter(_nameText);
+      _nameDialog.Confirmed += () => {
+        if (_nameText.Text.Trim() is { Length: > 0 } name) {
+          _named?.Invoke(name);
+        }
+      };
+      AddChild(_nameDialog);
+
+      _documents.AboutToPopup += FillDocuments;
+      _documents.GetPopup().IndexPressed += index => OpenDocument(_paths[(int)index]);
+      _messages.ItemSelected += index => {
+        if (_shownMessages[(int)index] is { NodeId.Length: > 0 } message && message.DocumentId == Document?.Id) {
+          ShowItem(message.NodeId);
+        }
+      };
+      Refresh();
+    }
+
+    static Button ToolButton(string text, string tooltip, Action pressed) {
+      var button = new Button { Text = text, TooltipText = tooltip };
+      button.Pressed += pressed;
+      return button;
+    }
+
+    // ---- documents ----
+
+    void FillDocuments() {
+      var menu = _documents.GetPopup();
+      menu.Clear();
+      _paths = BotDocumentFiles.List();
+      foreach (var path in _paths) {
+        menu.AddItem(path["res://".Length..] + (_changed.Any(c => c.ResourcePath == path) ? " (*)" : ""));
+      }
+    }
+
+    void OpenDocument(string path) {
+      if (ResourceLoader.Load(path) is BotDocumentAsset asset) {
+        EditorInterface.Singleton.EditResource(asset);
+      } else {
+        Toast($"{path} is not an AI document.");
+      }
+    }
+
+    /// <summary>Shows a document. Null closes the open one.</summary>
+    public void SetDocument(BotDocumentAsset asset, string graph = BotGraphs.Root) {
+      if (Asset == asset) {
+        return;
+      }
+      if (Asset != null) {
+        Asset.Disconnect(Resource.SignalName.Changed, new Callable(this, MethodName.OnChanged));
+      }
+      Asset = asset;
+      _errors.Clear();
+      _messages.Visible = false;
+      if (asset != null) {
+        // Not a C# event: the document outlives this control when Godot loads a new assembly.
+        asset.Connect(Resource.SignalName.Changed, new Callable(this, MethodName.OnChanged));
+        _restores = asset.Restores;
+        _times.TryAdd(asset.ResourcePath, FileAccess.GetModifiedTime(asset.ResourcePath));
+      }
+      Open(graph);
+    }
+
+    void ShowNewDialog() {
+      if (_newDialog == null) {
+        _newDialog = new EditorFileDialog { Access = FileDialog.AccessEnum.Resources, FileMode = FileDialog.FileModeEnum.SaveFile, Title = "New HFSM Document" };
+        _newDialog.AddFilter("*.tres", "AI documents");
+        _newDialog.FileSelected += path => {
+          if (BotDocumentFiles.Create(path, BotDocumentKind.HFSM)) {
+            OpenDocument(path);
+          }
+        };
+        AddChild(_newDialog);
+      }
+      _newDialog.CurrentDir = EditorInterface.Singleton.GetCurrentDirectory();
+      _newDialog.CurrentFile = "NewHFSM.tres";
+      _newDialog.PopupFileDialog();
+    }
+
+    /// <summary>The files with unsaved changes.</summary>
+    public string[] UnsavedFiles => _changed.Select(c => c.ResourcePath).ToArray();
+
+    /// <summary>Takes over documents with unsaved changes from the editor before an assembly reload.</summary>
+    public void SetChanged(IEnumerable<BotDocumentAsset> documents) => _changed.AddRange(documents.Where(d => !_changed.Contains(d)));
+
+    public IReadOnlyList<BotDocumentAsset> Changed => _changed;
+
+    public bool SaveAll() {
+      foreach (var asset in _changed.ToList()) {
+        var error = ResourceSaver.Save(asset, asset.ResourcePath);
+        if (error != Error.Ok) {
+          GD.PushError($"Bot SDK: {asset.ResourcePath} was not saved: {error}.");
+          continue;
+        }
+        _times[asset.ResourcePath] = FileAccess.GetModifiedTime(asset.ResourcePath);
+        _changed.Remove(asset);
+      }
+      UpdateTitle();
+      return _changed.Count == 0;
+    }
+
+    /// <summary>Reads the open document again when its file was changed outside the editor.</summary>
+    void ReloadIfChanged() {
+      if (Asset == null || !FileAccess.FileExists(Asset.ResourcePath)) {
+        return;
+      }
+      var time = FileAccess.GetModifiedTime(Asset.ResourcePath);
+      if (_times.GetValueOrDefault(Asset.ResourcePath, time) == time) {
+        return;
+      }
+      _times[Asset.ResourcePath] = time;
+      if (_changed.Contains(Asset)) {
+        Toast($"{Asset.ResourcePath} was changed outside the editor. Saving here overwrites that.");
+        return;
+      }
+      if (ResourceLoader.Load(Asset.ResourcePath, "", ResourceLoader.CacheMode.Ignore) is BotDocumentAsset read) {
+        Asset.RestoreState(read.SaveState());
+        _changed.Remove(Asset);
+        UpdateTitle();
+      }
+    }
+
+    public override void _Notification(int what) {
+      if (what == NotificationApplicationFocusIn) {
+        ReloadIfChanged();
+      }
+    }
+
+    // ---- changes ----
+
+    /// <summary>
+    /// Changes the open document in one undo step. Without <paramref name="refresh"/> the canvas stays as it is: the caller
+    /// shows the change.
+    /// </summary>
+    public void Edit(string action, Action<BotDocument> change, bool refresh = true) {
+      if (Asset == null) {
+        return;
+      }
+      var before = Asset.SaveState();
+      change(Document);
+      var after = Asset.SaveState();
+      if (GD.VarToStr(before) == GD.VarToStr(after)) {
+        return;
+      }
+      var undo = EditorInterface.Singleton.GetEditorUndoRedo();
+      // Several letters typed into a field are one step.
+      undo.CreateAction($"Bot SDK: {action}", refresh ? UndoRedo.MergeMode.Disable : UndoRedo.MergeMode.Ends, Asset);
+      undo.AddDoMethod(Asset, BotDocumentAsset.MethodName.RestoreState, after);
+      undo.AddUndoMethod(Asset, BotDocumentAsset.MethodName.RestoreState, before);
+      undo.CommitAction(false);
+      _isQuiet = !refresh;
+      Asset.EmitChanged();
+      _isQuiet = false;
+    }
+
+    void OnChanged() {
+      if (!_changed.Contains(Asset)) {
+        _changed.Add(Asset);
+      }
+      UpdateTitle();
+      if (!_isQuiet) {
+        QueueRefresh();
+      }
+    }
+
+    /// <summary>Shows the document again at the end of this frame: the control that made a change may still be busy.</summary>
+    public void QueueRefresh() {
+      if (!_isRefreshQueued) {
+        _isRefreshQueued = true;
+        CallDeferred(MethodName.Refresh);
+      }
+    }
+
+    /// <summary>Refreshes when the mouse button is up. Until then the user drags the loose end of a link.</summary>
+    public void RefreshAfterDrag() {
+      _isRefreshAfterDrag = true;
+      SetProcess(true);
+    }
+
+    public override void _Process(double delta) {
+      if (_isRefreshAfterDrag && !Input.IsMouseButtonPressed(MouseButton.Left)) {
+        _isRefreshAfterDrag = false;
+        QueueRefresh();
+      }
+      SetProcess(_isRefreshAfterDrag);
+    }
+
+    void Refresh() {
+      _isRefreshQueued = false;
+      var canEdit = Document is { Kind: BotDocumentKind.HFSM };
+      _hint.Visible = !canEdit;
+      _content.Visible = canEdit;
+      _hint.Text = Document == null ? "Open an AI document from the list above or the FileSystem dock."
+        : "Only state machines (HFSM) can be edited so far. This document can be compiled.";
+      if (canEdit && Graph != BotGraphs.Root && Document.FindNode(Graph) == null) {
+        Graph = BotGraphs.Root;
+      }
+      UpdateTitle();
+      UpdatePath(canEdit);
+      if (!canEdit) {
+        return;
+      }
+      _outline.Refresh();
+      Canvas.Rebuild(_errors);
+      if (_selectWhenReady.Length > 0) {
+        Canvas.SelectOnly(_selectWhenReady);
+        _selectWhenReady = Array.Empty<string>();
+      }
+      if (_restores != Asset.Restores) {
+        _restores = Asset.Restores;
+        _inspected?.NotifyPropertyListChanged();
+      }
+      if (_centerWhenReady) {
+        _centerWhenReady = false;
+        CenterLater();
+      }
+    }
+
+    /// <summary>The nodes know their sizes only after the containers have run.</summary>
+    async void CenterLater() {
+      await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+      await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+      if (_showWhenReady.Length > 0) {
+        Canvas.Show(_showWhenReady);
+        _showWhenReady = "";
+      } else {
+        Canvas.Center();
+      }
+    }
+
+    string _showWhenReady = "";
+
+    void UpdateTitle() {
+      _documents.Text = Asset == null ? NoDocument : Asset.ResourcePath.GetFile().GetBaseName() + (_changed.Contains(Asset) ? " (*)" : "");
+    }
+
+    // ---- where we are ----
+
+    void UpdatePath(bool visible) {
+      foreach (var child in _path.GetChildren()) {
+        _path.RemoveChild(child);
+        child.QueueFree();
+      }
+      if (!visible) {
+        return;
+      }
+      foreach (var graph in BotEdits.Path(Document, Graph)) {
+        var button = new Button { Text = graph == BotGraphs.Root ? "Root" : NameOf(graph), Flat = graph != Graph };
+        button.Pressed += () => Open(graph);
+        if (_path.GetChildCount() > 0) {
+          _path.AddChild(new Label { Text = "›" });
+        }
+        _path.AddChild(button);
+      }
+    }
+
+    /// <summary>Opens the graph of the document (an empty id), or the one inside a state or transition.</summary>
+    public void Open(string graph) {
+      Graph = graph;
+      _centerWhenReady = true;
+      QueueRefresh();
+    }
+
+    public void OpenParent() {
+      var child = Graph;
+      Open(Document.FindNode(Graph)?.Graph ?? BotGraphs.Root);
+      _selectWhenReady = new[] { child };
+    }
+
+    /// <summary>Opens the graph a node is drawn in, and shows it there.</summary>
+    public void ShowItem(string id) {
+      if (Document?.FindNode(id) is not { } node) {
+        return;
+      }
+      _showWhenReady = id;
+      Open(node.Graph);
+    }
+
+    /// <summary>Selects nodes that appear with the next refresh.</summary>
+    public void SelectWhenReady(params string[] ids) {
+      _selectWhenReady = ids;
+      if (ids.Length == 1) {
+        Inspect(ids[0]);
+      }
+    }
+
+    /// <summary>Shows a node or variable in the inspector.</summary>
+    public void Inspect(string id) {
+      if (_inspected?.Id == id && _inspected.Asset == Asset && EditorInterface.Singleton.GetInspector().GetEditedObject() == _inspected) {
+        return;
+      }
+      _inspected = new BotInspected(Asset, id);
+      EditorInterface.Singleton.InspectObject(_inspected, "", true);
+    }
+
+    public void AddPortal(string state) {
+      var at = Canvas.Size / 2;
+      Canvas._DropData(at, new Godot.Collections.Dictionary { { BotOutline.DragKey, state } });
+    }
+
+    public void AskName(string name, Action<string> named) {
+      _named = named;
+      _nameText.Text = name;
+      _nameDialog.PopupCentered((Vector2I)(new Vector2(300, 80) * EditorInterface.Singleton.GetEditorScale()));
+      _nameText.GrabFocus();
+      _nameText.SelectAll();
+    }
+
+    public void Toast(string text) => EditorInterface.Singleton.GetEditorToaster().PushToast(text, EditorToaster.Severity.Warning);
+
+    // ---- texts ----
+
+    public string NameOf(string id) {
+      return Document.FindVariable(id)?.Name ?? Document.FindNode(id) switch {
+        PortalNode portal => $"Portal to {(Document.FindNode(portal.Target)?.Name ?? "nothing")}",
+        TransitionNode { Name: BotEdits.DefaultTransitionName or "" } transition => $"→ {NameOf(transition.To)}",
+        { } node => node.Name,
+        _ => "?",
+      };
+    }
+
+    /// <summary>What a transition shows on its state: its name, or its event and decision when nobody named it.</summary>
+    public string Describe(TransitionNode transition) {
+      var text = transition.Name;
+      if (text is BotEdits.DefaultTransitionName or "") {
+        var decision = Document.Links.FirstOrDefault(l => l.To == transition.Id && l.ToSlot == BotSlots.Decision)?.From;
+        var parts = new[] { Document.FindVariable(transition.Event)?.Name, Document.FindNode(decision ?? "")?.Name }.Where(p => p != null).ToList();
+        text = parts.Count > 0 ? string.Join(" + ", parts) : "always";
+      }
+      return $"{(transition.Priority != 0 ? $"[{transition.Priority}] " : "")}{text}{(transition.Muted ? " (muted)" : "")}";
+    }
+
+    // ---- compiling ----
+
+    void Compile(List<string> paths) {
+      if (!SaveAll()) {
+        Toast("A document could not be saved. Nothing was compiled.");
+        return;
+      }
+      _errors.Clear();
+      _shownMessages.Clear();
+      var failed = paths.Count(p => !BotDocumentFiles.Compile(p, _shownMessages));
+      BotDocumentFiles.Refresh();
+      _messages.Clear();
+      foreach (var message in _shownMessages) {
+        var index = _messages.AddItem(message.Text, GetThemeIcon(message.IsError ? "StatusError" : "StatusWarning", "EditorIcons"));
+        _messages.SetItemTooltip(index, "Click to show the node");
+        if (message.IsError && message.DocumentId == Document?.Id && message.NodeId.Length > 0) {
+          _errors[message.NodeId] = message.Text;
+        }
+      }
+      _messages.Visible = _shownMessages.Count > 0;
+      EditorInterface.Singleton.GetEditorToaster().PushToast(failed == 0 ? $"Compiled {paths.Count} AI document{(paths.Count == 1 ? "" : "s")}."
+        : $"{failed} of {paths.Count} AI documents have errors.", failed == 0 ? EditorToaster.Severity.Info : EditorToaster.Severity.Error);
+      QueueRefresh();
+    }
+  }
+}
+#endif

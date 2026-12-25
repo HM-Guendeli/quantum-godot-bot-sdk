@@ -1,0 +1,60 @@
+#if TOOLS
+namespace Quantum.BotSDK.Editor {
+  using Godot;
+
+  /// <summary>The colours of the graph editor.</summary>
+  static class BotStyle {
+    public static readonly Color State = new("3d6b8c");
+    public static readonly Color DefaultState = new("b5742a");
+    public static readonly Color Set = new("5b5f97");
+    public static readonly Color Any = new("8a4f7d");
+    public static readonly Color Portal = new("4a7a6d");
+    public static readonly Color Entry = new("565c66");
+    public static readonly Color Action = new("2f6f4f");
+    public static readonly Color Decision = new("8c5a2b");
+    public static readonly Color Function = new("6a4c93");
+    public static readonly Color Missing = new("9b2c2c");
+
+    public static readonly Color FlowPort = new("d8dee9");
+    public static readonly Color OpenPort = new("7a8290");
+    public static readonly Color Muted = new("4a4f59");
+    public static readonly Color DecisionPort = new("e8a35c");
+    public static readonly Color ActionPort = new("7fd1a0");
+
+    public static Color Of(BotVariableScope scope) => scope switch {
+      BotVariableScope.Constant => new Color("4f6d7a"),
+      BotVariableScope.Blackboard => new Color("35495e"),
+      BotVariableScope.Config => new Color("7a6a35"),
+      _ => new Color("8c3d57"),
+    };
+
+    /// <summary>The colour of a value port, by the type of the value.</summary>
+    public static Color OfValue(string type) => type switch {
+      "Int32" or "Int" => new Color("6fb7ff"),
+      "Byte" => new Color("5c9ad6"),
+      "FP" => new Color("9be564"),
+      "Boolean" or "Bool" => new Color("ff7b7b"),
+      "String" => new Color("ffd166"),
+      "FPVector2" or "FPVector3" => new Color("ffb3f0"),
+      "EntityRef" => new Color("7ee0d6"),
+      "Key" => new Color("ffffff"),
+      _ => new Color("c3a6ff"),
+    };
+
+    /// <summary>Where a popup must open to be at a point of a control: popups may be windows of their own or part of the editor's.</summary>
+    public static Vector2I PopupPosition(Control control, Vector2 point) {
+      return (Vector2I)((control.GetViewport().IsEmbeddingSubwindows() ? control.GetGlobalTransformWithCanvas() : control.GetScreenTransform()) * point);
+    }
+
+    /// <summary>Colours the title bar of a node. The rest of the style is the editor theme's.</summary>
+    public static void SetTitleColor(GraphNode node, Color color) {
+      foreach (var (name, shade) in new[] { ("titlebar", color), ("titlebar_selected", color.Lightened(0.25f)) }) {
+        if (node.GetThemeStylebox(name).Duplicate() is StyleBoxFlat box) {
+          box.BgColor = shade;
+          node.AddThemeStyleboxOverride(name, box);
+        }
+      }
+    }
+  }
+}
+#endif

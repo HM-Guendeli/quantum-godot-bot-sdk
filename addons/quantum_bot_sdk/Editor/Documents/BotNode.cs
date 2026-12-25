@@ -38,6 +38,13 @@ namespace Quantum.BotSDK.Editor {
   public sealed class StateNode : BotNode {
     /// <summary>Whether its graph starts in it.</summary>
     public bool IsDefault;
+
+    /// <summary>Draws all its transitions from one port.</summary>
+    public bool Collapsed;
+
+    /// <summary>Where the node with its action lists is in the state's own graph.</summary>
+    public int EntryX;
+    public int EntryY;
   }
 
   /// <summary>A transition of an HFSM. Its decision is in the graph with its id.</summary>
@@ -52,6 +59,10 @@ namespace Quantum.BotSDK.Editor {
     /// <summary>The event variable that triggers it, or empty.</summary>
     public string Event = "";
     public int Priority;
+
+    /// <summary>Where the node with its event, decision and priority is in the transition's own graph.</summary>
+    public int EntryX;
+    public int EntryY;
   }
 
   /// <summary>Transitions shared by several states.</summary>
@@ -66,6 +77,9 @@ namespace Quantum.BotSDK.Editor {
     /// <summary>ANY node: the states it leaves out, or with <see cref="OnlyListed"/> the only ones it applies to.</summary>
     public string[] States = Array.Empty<string>();
     public bool OnlyListed;
+
+    /// <summary>Draws all its transitions from one port.</summary>
+    public bool Collapsed;
   }
 
   /// <summary>Stands for a state of another graph, as the target of transitions.</summary>

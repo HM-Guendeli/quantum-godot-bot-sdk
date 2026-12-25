@@ -1,0 +1,257 @@
+#if TOOLS
+namespace Quantum.BotSDK.Editor {
+  using System.Collections.Generic;
+  using System.Linq;
+  using Godot;
+
+  /// <summary>
+  /// The tree beside the canvas: the states with their transitions, and the variables of the document by scope. Variables
+  /// and states can be dragged onto the canvas; a selected one is edited in the inspector.
+  /// </summary>
+  [Tool]
+  public partial class BotOutline : Tree {
+    /// <summary>The key of an item's id in the drag data.</summary>
+    public const string DragKey = "bot_item";
+
+    const string StatesSection = "States";
+
+    enum Command {
+      Open,
+      Rename,
+      Portal,
+      ToConfig,
+      ToConstant,
+      Delete,
+    }
+
+    static readonly (BotVariableScope Scope, string Title, string NewName, string Tooltip)[] Sections = {
+      (BotVariableScope.Event, "Events", "NewEvent", "Names the game triggers with HFSMManager.TriggerEvent"),
+      (BotVariableScope.Blackboard, "Blackboard", "NewEntry", "Values of each agent that change during the game"),
+      (BotVariableScope.Constant, "Constants", "NewConstant", "Values compiled into the nodes that use them"),
+      (BotVariableScope.Config, "Config", "NewConfig", "Values that an AIConfig asset can change per agent"),
+    };
+
+    readonly PopupMenu _menu = new();
+    readonly HashSet<string> _collapsed = new();
+    BotEditor _editor;
+    string _menuItem = "";
+    string _renameWhenReady = "";
+    bool _isFilling;
+
+    BotDocument Document => _editor.Document;
+
+    public void Setup(BotEditor editor) {
+      _editor = editor;
+      HideRoot = true;
+      AllowRmbSelect = true;
+      SizeFlagsVertical = SizeFlags.ExpandFill;
+      CustomMinimumSize = new Vector2(210 * EditorInterface.Singleton.GetEditorScale(), 0);
+      AddChild(_menu);
+      _menu.IdPressed += id => Run((Command)id, _menuItem);
+      ItemSelected += () => {
+        if (!_isFilling && Id(GetSelected()) is { Length: > 0 } id && Document.FindVariable(id) != null) {
+          _editor.Inspect(id);
+        }
+      };
+      ItemActivated += () => Run(Document.FindVariable(Id(GetSelected())) != null ? Command.Rename : Command.Open, Id(GetSelected()));
+      ItemEdited += OnItemEdited;
+      ItemMouseSelected += (position, button) => {
+        if (button == (long)MouseButton.Right) {
+          ShowMenu(position);
+        }
+      };
+      ItemCollapsed += item => {
+        if (!_isFilling) {
+          _ = item.Collapsed ? _collapsed.Add(Id(item)) : _collapsed.Remove(Id(item));
+        }
+      };
+      ButtonClicked += (item, _, _, _) => AddVariable(Id(item));
+    }
+
+    static string Id(TreeItem item) => item?.GetMetadata(0).AsString() ?? "";
+
+    public void Refresh() {
+      var selected = Id(GetSelected());
+      _isFilling = true;
+      Clear();
+      if (Document != null) {
+        var root = CreateItem();
+        AddStates(Section(root, StatesSection, StatesSection, "Double-click a state or transition to open it"), BotGraphs.Root);
+        foreach (var (scope, title, _, tooltip) in Sections) {
+          var section = Section(root, scope.ToString(), title, tooltip);
+          section.AddButton(0, GetThemeIcon("Add", "EditorIcons"), tooltipText: "Add");
+          foreach (var variable in Document.Variables.Where(v => v.Scope == scope)) {
+            var text = scope == BotVariableScope.Event ? variable.Name : $"{variable.Name}: {variable.Type}";
+            Item(section, variable.Id, text).SetCustomColor(0, BotStyle.OfValue(variable.Type.ToString()));
+          }
+        }
+        if (selected.Length > 0) {
+          Find(root, selected)?.Select(0);
+        }
+      }
+      _isFilling = false;
+      if (_renameWhenReady.Length > 0) {
+        var id = _renameWhenReady;
+        _renameWhenReady = "";
+        RenameNextFrame(id);
+      }
+    }
+
+    void AddStates(TreeItem parent, string graph) {
+      foreach (var state in BotEdits.States(Document, graph)) {
+        var item = Item(parent, state.Id, (state.IsDefault ? "▶ " : "") + state.Name);
+        Emphasize(item, state);
+        foreach (var transition in Document.Nodes.OfType<TransitionNode>().Where(t => t.From == state.Id)) {
+          var line = Item(item, transition.Id, $"→ {_editor.NameOf(transition.To)}: {_editor.Describe(transition)}");
+          line.SetCustomColor(0, GetThemeColor("font_color", "Editor") with { A = 0.6f });
+          Emphasize(line, transition);
+        }
+        AddStates(item, state.Id);
+      }
+    }
+
+    /// <summary>Marks the open graph, and muted items.</summary>
+    void Emphasize(TreeItem item, BotNode node) {
+      if (node.Id == _editor.Graph) {
+        item.SetCustomBgColor(0, GetThemeColor("accent_color", "Editor") with { A = 0.25f });
+      }
+      if (node.Muted) {
+        item.SetCustomColor(0, BotStyle.OpenPort);
+      }
+    }
+
+    TreeItem Section(TreeItem root, string id, string title, string tooltip) {
+      var item = Item(root, id, title);
+      item.SetTooltipText(0, tooltip);
+      item.SetCustomBgColor(0, GetThemeColor("dark_color_2", "Editor"));
+      return item;
+    }
+
+    TreeItem Item(TreeItem parent, string id, string text) {
+      var item = CreateItem(parent);
+      item.SetText(0, text);
+      item.SetMetadata(0, id);
+      item.Collapsed = _collapsed.Contains(id);
+      return item;
+    }
+
+    static TreeItem Find(TreeItem item, string id) {
+      return Id(item) == id ? item : item.GetChildren().Select(c => Find(c, id)).FirstOrDefault(f => f != null);
+    }
+
+    void AddVariable(string section) {
+      var (scope, _, name, _) = Sections.First(s => s.Scope.ToString() == section);
+      _collapsed.Remove(section);
+      _editor.Edit($"Add {name}", d => _renameWhenReady = BotEdits.AddVariable(d, scope, name).Id);
+      _editor.Inspect(_renameWhenReady);
+    }
+
+    // ---- names ----
+
+    void Rename(string id) {
+      if (GetRoot() is not { } root || Find(root, id) is not { } item) {
+        return;
+      }
+      item.Select(0);
+      item.SetText(0, _editor.NameOf(id));
+      item.SetEditable(0, true);
+      EditSelected();
+    }
+
+    void OnItemEdited() {
+      var item = GetEdited();
+      var (id, name) = (Id(item), item.GetText(0).Trim());
+      item.SetEditable(0, false);
+      if (name.Length == 0 || name == _editor.NameOf(id)) {
+        _editor.QueueRefresh();
+        return;
+      }
+      _editor.Edit("Rename", d => {
+        if (d.FindVariable(id) is { } variable) {
+          variable.Name = BotEdits.UniqueName(d.Variables.Where(v => v != variable && v.Scope == variable.Scope).Select(v => v.Name), name);
+        } else {
+          d.FindNode(id).Name = name;
+        }
+      });
+    }
+
+    // ---- menu and drag ----
+
+    void ShowMenu(Vector2 position) {
+      _menuItem = Id(GetSelected());
+      _menu.Clear();
+      if (Document.FindVariable(_menuItem) is { } variable) {
+        _menu.AddItem("Rename", (int)Command.Rename);
+        if (variable.Scope == BotVariableScope.Constant) {
+          _menu.AddItem("Convert to Config", (int)Command.ToConfig);
+        } else if (variable.Scope == BotVariableScope.Config) {
+          _menu.AddItem("Convert to Constant", (int)Command.ToConstant);
+        }
+        _menu.AddItem("Delete", (int)Command.Delete);
+      } else if (Document.FindNode(_menuItem) is { } node) {
+        _menu.AddItem("Open", (int)Command.Open);
+        _menu.AddItem("Rename", (int)Command.Rename);
+        if (node is StateNode && Document.FindNode(_editor.Graph) is not TransitionNode) {
+          _menu.AddItem("Create Portal to This State Here", (int)Command.Portal);
+        }
+        _menu.AddItem("Delete", (int)Command.Delete);
+      } else {
+        return;
+      }
+      _menu.ResetSize();
+      _menu.Popup(new Rect2I(BotStyle.PopupPosition(this, position), Vector2I.Zero));
+    }
+
+    void Run(Command command, string id) {
+      var isVariable = Document?.FindVariable(id) != null;
+      if (!isVariable && Document?.FindNode(id) == null) {
+        return;
+      }
+      switch (command) {
+        case Command.Open:
+          _editor.Open(id);
+          break;
+        case Command.Rename:
+          // The mouse button that asked for it is still down.
+          CallDeferred(MethodName.RenameLater, id);
+          break;
+        case Command.Portal:
+          _editor.AddPortal(id);
+          break;
+        case Command.ToConfig:
+          _editor.Edit("Convert to config", d => d.FindVariable(id).Scope = BotVariableScope.Config);
+          break;
+        case Command.ToConstant:
+          _editor.Edit("Convert to constant", d => d.FindVariable(id).Scope = BotVariableScope.Constant);
+          break;
+        case Command.Delete:
+          _editor.Edit("Delete", d => {
+            if (isVariable) {
+              BotEdits.DeleteVariable(d, id);
+            } else {
+              BotEdits.Delete(d, new[] { id });
+            }
+          });
+          break;
+      }
+    }
+
+    void RenameLater(string id) => Rename(id);
+
+    /// <summary>The tree knows where a new item is only after it has been drawn.</summary>
+    async void RenameNextFrame(string id) {
+      await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+      Rename(id);
+    }
+
+    public override Variant _GetDragData(Vector2 atPosition) {
+      var id = Id(GetItemAtPosition(atPosition));
+      if (Document == null || (Document.FindVariable(id) == null && Document.FindNode(id) is not StateNode)) {
+        return default;
+      }
+      SetDragPreview(new Label { Text = _editor.NameOf(id) });
+      return new Godot.Collections.Dictionary { { DragKey, id } };
+    }
+  }
+}
+#endif

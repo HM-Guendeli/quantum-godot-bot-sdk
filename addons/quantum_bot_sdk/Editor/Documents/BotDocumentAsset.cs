@@ -92,20 +92,38 @@ namespace Quantum.BotSDK.Editor {
       return true;
     }
 
-    void ISerializationListener.OnBeforeSerialize() {
-      _reloadState = new GDictionary();
-      foreach (var (name, value) in Values()) {
-        _reloadState[name] = value;
-      }
-    }
+    void ISerializationListener.OnBeforeSerialize() => _reloadState = SaveState();
 
     void ISerializationListener.OnAfterDeserialize() {
+      SetState(_reloadState ?? new GDictionary());
+      _reloadState = null;
+    }
+
+    /// <summary>Counts the calls of <see cref="RestoreState"/>, which replaces every item of the document.</summary>
+    public int Restores { get; private set; }
+
+    /// <summary>All values, by property name. Undo keeps these: Godot types survive an assembly reload.</summary>
+    public GDictionary SaveState() {
+      var state = new GDictionary();
+      foreach (var (name, value) in Values()) {
+        state[name] = value;
+      }
+      return state;
+    }
+
+    /// <summary>Goes back to what <see cref="SaveState"/> returned. The document is a new object afterwards.</summary>
+    public void RestoreState(GDictionary state) {
+      SetState(state);
+      ++Restores;
+      EmitChanged();
+    }
+
+    void SetState(GDictionary state) {
       _document = new BotDocument();
       _kept = new GDictionary();
-      foreach (var (name, value) in _reloadState ?? new GDictionary()) {
-        _Set(name.AsStringName(), value);
+      foreach (var (name, value) in state) {
+        _Set(name.AsString(), value);
       }
-      _reloadState = null;
     }
 
     /// <summary>Every stored value, in the order of the file.</summary>

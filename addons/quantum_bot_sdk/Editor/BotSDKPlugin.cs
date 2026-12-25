@@ -11,7 +11,7 @@ namespace Quantum.BotSDK.Editor {
   /// [--bot-compile]</c>.
   /// </summary>
   [Tool]
-  public partial class BotSDKPlugin : EditorPlugin {
+  public partial class BotSDKPlugin : EditorPlugin, ISerializationListener {
     const string ImportItem = "Bot SDK: Import Unity Document...";
     const string CompileItem = "Bot SDK: Compile All Documents";
     const string ImportArgument = "--bot-import=";
@@ -23,6 +23,15 @@ namespace Quantum.BotSDK.Editor {
     const int IdleFrames = 10;
 
     EditorFileDialog _files;
+    BotEditor _editor;
+
+    /// <summary>Holds <see cref="_editor"/> as a tab beside 2D, 3D and Script, or in a window of its own.</summary>
+    EditorDock _dock;
+
+    /// <summary>What the graph editor showed, across an assembly reload. Godot keeps the documents themselves.</summary>
+    BotDocumentAsset _reloadDocument;
+    Godot.Collections.Array<BotDocumentAsset> _reloadChanged = new();
+    string _reloadGraph = "";
     List<string> _arguments;
     int _idleFrames;
     int _exitCode = -1;
@@ -39,6 +48,7 @@ namespace Quantum.BotSDK.Editor {
       });
       ProjectSettings.SetAsBasic(BotDocumentFiles.OutputFolderSetting, true);
 
+      CreateEditor();
       AddToolMenuItem(ImportItem, Callable.From(PickDocuments));
       AddToolMenuItem(CompileItem, Callable.From(CompileAll));
 
@@ -46,10 +56,71 @@ namespace Quantum.BotSDK.Editor {
     }
 
     public override void _ExitTree() {
+      RemoveEditor();
       RemoveToolMenuItem(ImportItem);
       RemoveToolMenuItem(CompileItem);
       _files?.QueueFree();
       _files = null;
+    }
+
+    // ---- graph editor ----
+
+    void CreateEditor() {
+      _editor = new BotEditor();
+      _dock = new EditorDock {
+        Title = "Bot SDK",
+        LayoutKey = "quantum_bot_sdk",
+        IconName = "GraphEdit",
+        DefaultSlot = EditorDock.DockSlot.MainScreen,
+        AvailableLayouts = EditorDock.DockLayout.MainScreen | EditorDock.DockLayout.Floating,
+        AllowSwitchScreen = true,
+      };
+      _dock.AddChild(_editor);
+      AddDock(_dock);
+    }
+
+    void RemoveEditor() {
+      if (_dock != null) {
+        RemoveDock(_dock);
+        _dock.QueueFree();
+      }
+      (_dock, _editor) = (null, null);
+    }
+
+    public override bool _Handles(GodotObject @object) => @object is BotDocumentAsset;
+
+    public override void _Edit(GodotObject @object) {
+      // Null comes when something else is edited. The document stays open.
+      if (@object is BotDocumentAsset asset && _editor != null) {
+        _editor.SetDocument(asset);
+        _dock.MakeVisible();
+      }
+    }
+
+    public override void _SaveExternalData() => _editor?.SaveAll();
+
+    public override string _GetUnsavedStatus(string forScene) {
+      return forScene.Length == 0 && _editor?.UnsavedFiles is { Length: > 0 } files ? $"Save changes in these AI documents?\n{string.Join("\n", files)}" : "";
+    }
+
+    void ISerializationListener.OnBeforeSerialize() {
+      _reloadDocument = _editor?.Asset;
+      _reloadGraph = _editor?.Graph ?? "";
+      _reloadChanged = new Godot.Collections.Array<BotDocumentAsset>(_editor?.Changed ?? new List<BotDocumentAsset>());
+    }
+
+    /// <summary>The controls lose their C# state in an assembly reload, so the graph editor is made again.</summary>
+    void ISerializationListener.OnAfterDeserialize() => CallDeferred(MethodName.RecreateEditor);
+
+    void RecreateEditor() {
+      var wasVisible = _dock?.IsVisibleInTree() ?? false;
+      RemoveEditor();
+      CreateEditor();
+      _editor.SetChanged(_reloadChanged);
+      _editor.SetDocument(_reloadDocument, _reloadGraph);
+      if (wasVisible) {
+        _dock.MakeVisible();
+      }
     }
 
     public override void _Process(double delta) {
@@ -115,7 +186,8 @@ namespace Quantum.BotSDK.Editor {
       BotDocumentFiles.Refresh();
     }
 
-    static bool Compile(List<string> documents) {
+    bool Compile(List<string> documents) {
+      _editor?.SaveAll();
       var failed = documents.Count(d => !BotDocumentFiles.Compile(d));
       GD.Print($"Bot SDK: {documents.Count} documents compiled, {failed} with errors.");
       return failed == 0;

@@ -133,6 +133,15 @@ namespace Quantum.BotSDK.Editor {
           _document.Nodes.Add(converted);
         }
       }
+      // The node with the action lists. A transition's own node is where Unity has the transition.
+      foreach (var root in _nodes.Values.Where(n => n.Root == "$actionRoot")) {
+        if (_document.FindNode(GraphOwner(root.Graph)) is StateNode state) {
+          (state.EntryX, state.EntryY) = (root.X, root.Y);
+        }
+      }
+      foreach (var transition in _document.Nodes.OfType<TransitionNode>()) {
+        (transition.EntryX, transition.EntryY, transition.X, transition.Y) = (transition.X, transition.Y, 0, 0);
+      }
       var links = _links.Select(ConvertLink).Where(l => l != null).ToList();
       var ids = _document.Nodes.Select(n => n.Id).ToHashSet();
       foreach (var link in links) {
@@ -173,9 +182,12 @@ namespace Quantum.BotSDK.Editor {
 
     static int Number(string text) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 0;
 
+    /// <summary>Our nodes are larger than Unity's, so they need more room.</summary>
+    const float Spread = 1.9f;
+
     static (int X, int Y) Position(string text) {
       var parts = text.Split('|');
-      return parts.Length < 2 ? (0, 0) : (Number(parts[0]), Number(parts[1]));
+      return parts.Length < 2 ? (0, 0) : ((int)(Number(parts[0]) * Spread), (int)(Number(parts[1]) * Spread));
     }
 
     static Node ReadNode(XElement element) {

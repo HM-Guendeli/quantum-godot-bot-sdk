@@ -42,7 +42,7 @@ namespace Quantum.Tests {
 
     /// <summary>Feeds a variable into a field.</summary>
     public void Feed(string variable, string node, string field) {
-      Add(new VariableNode { Variable = variable }, $"{variable}>{node}.{field}");
+      Add(new VariableNode { Variable = variable }, $"{variable}>{node}.{field}", Document.FindNode(node).Graph);
       Link($"{variable}>{node}.{field}", BotSlots.Value, node, field);
     }
 

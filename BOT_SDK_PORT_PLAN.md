@@ -193,6 +193,15 @@ What it showed:
   state history works with at most 8 states.
 - A node whose class is missing keeps its values in our documents, but not during the import from Unity.
 
+**M3 is done**: `CollectorHFSM` can be opened, changed, compiled and played. What it showed:
+
+- Values are edited on the nodes with Godot's own property editors, so the addon's FP and asset pickers work there too.
+- Undo stores the whole document before and after a change, as Godot types. That survives an assembly reload, and so do unsaved
+  changes.
+- The screen is an `EditorDock`, new in Godot 4.8, and can be a window of its own.
+- Documents have an order (see M2), but the editor does not show or change it: at equal priority the older transition wins.
+- Comments and notes are kept and copied, but not drawn before M7.
+
 ## Risks
 
 1. **Reference data is one version line older** (3.9.3 against 3.10.6). A difference may come from a changed compiler, so each one is

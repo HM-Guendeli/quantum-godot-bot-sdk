@@ -2,13 +2,13 @@
 
 A port of Photon's **Quantum Bot SDK 3.10.6** (HFSM, behaviour trees and utility theory) from Unity to Godot 4.8 (.NET) with
 the Quantum Godot addon 3.1.1. Work in progress: the simulation runs, and AI documents are
-imported from Unity and compiled. The visual editor does not exist yet. The plan is in
+imported from Unity and compiled. The visual editor handles state machines (HFSM); behaviour trees and utility theory follow. The plan is in
 `BOT_SDK_PORT_PLAN.md`.
 
 | Folder | Content |
 |---|---|
 | `QuantumUser/Simulation/BotSDK/` | The Bot SDK's simulation, as Photon ships it. Changed lines have a `Quantum Godot:` comment. |
-| `addons/quantum_bot_sdk/` | The Godot part: AI documents, their compiler, the import of Unity's documents, and `BotSDKDebugger`, which marks a bot's view for the debugger. |
+| `addons/quantum_bot_sdk/` | The Godot part: AI documents, their visual editor and compiler, the import of Unity's documents, and `BotSDKDebugger`, which marks a bot's view for the debugger. |
 | `Collectors/`, `QuantumUser/Simulation/Collectors/` | The Collectors sample: bots carry jewels to a box. |
 | `Spellcaster/`, `QuantumUser/Simulation/Spellcaster/` | The Spellcaster sample: its utility theory document and simulation. It has no level yet. |
 | `QuantumUser/Resources/DB/CircuitExport/` | The assets compiled from the documents. Do not edit them. |
@@ -24,6 +24,20 @@ imported from Unity and compiled. The visual editor does not exist yet. The plan
 
 An AI document is a `.tres` with a state machine, behaviour tree or utility theory graph. The sample's are in `Collectors/AI/` and
 `Spellcaster/AI/`.
+
+### State machine editor
+
+Double-click a document in the FileSystem dock, or open the **Bot SDK** screen beside 2D, 3D and Script. **New...** makes a document.
+
+- Right-click or press Space on the canvas to add a node. A link dropped on an empty place adds a node that fits.
+- Double-click a state or a transition to open it, Escape to go back up. F2 renames, Delete deletes, Ctrl/Cmd+C, V and D copy.
+- A state's last port starts a new transition. Drag the port of an existing transition to lead it elsewhere. Pull a link off an
+  input to remove it.
+- The tree on the left has the states and the events, blackboard entries, constants and config values. Drag one onto the canvas
+  to use it. Select it to edit it in the inspector.
+- **Compile** saves and writes the Quantum assets. Click an error to go to its node.
+
+### Import and compile
 
 - **Project > Tools > Bot SDK: Import Unity Document...** reads the `.xml` of a document in a Unity project (next to its `.asset`)
   into the folder that is open in the FileSystem dock, and compiles it. Import it from inside the Unity project: the GUIDs of

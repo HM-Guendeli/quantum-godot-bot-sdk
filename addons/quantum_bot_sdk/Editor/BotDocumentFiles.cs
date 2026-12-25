@@ -27,13 +27,17 @@ namespace Quantum.BotSDK.Editor {
       return TresFiles("res://").Where(f => FirstLine(f).Contains($"script_class=\"{nameof(BotDocumentAsset)}\"", StringComparison.Ordinal)).ToList();
     }
 
-    /// <summary>Compiles a document and writes its assets. Prints the messages. False when there was an error.</summary>
-    public static bool Compile(string path) {
+    /// <summary>
+    /// Compiles a document and writes its assets. Prints the messages, and adds them to <paramref name="messages"/>. False
+    /// when there was an error.
+    /// </summary>
+    public static bool Compile(string path, List<BotCompilerMessage> messages = null) {
       if (ResourceLoader.Load(path) is not BotDocumentAsset resource) {
         GD.PushError($"Bot SDK: {path} is not an AI document.");
         return false;
       }
       var result = BotCompiler.Compile(resource.Document, path.GetFile().GetBaseName(), id => Find(id, resource));
+      messages?.AddRange(result.Messages);
       foreach (var message in result.Messages) {
         var text = $"Bot SDK: {path}: {message.Text}{(message.NodeId.Length > 0 ? $" (node {message.NodeId})" : "")}";
         if (message.IsError) {
@@ -50,9 +54,24 @@ namespace Quantum.BotSDK.Editor {
         GD.Print($"Bot SDK: {path} compiled: {written} assets{(removed > 0 ? $", {removed} old files removed" : "")}.");
       } catch (IOException e) {
         GD.PushError($"Bot SDK: {path}: {e.Message}");
+        messages?.Add(new BotCompilerMessage(true, e.Message, resource.Document.Id, ""));
         return false;
       }
       Notify(path.GetFile().GetBaseName(), result);
+      return true;
+    }
+
+    /// <summary>Writes a new document: an HFSM with one state. False when that failed.</summary>
+    public static bool Create(string path, BotDocumentKind kind) {
+      var asset = new BotDocumentAsset { Document = new BotDocument { Kind = kind } };
+      BotEdits.Add(asset.Document, new StateNode { Name = "NewState" }, BotGraphs.Root, 0, 0);
+      asset.TakeOverPath(path);
+      var error = ResourceSaver.Save(asset, path);
+      if (error != Error.Ok) {
+        GD.PushError($"Bot SDK: {path} was not written: {error}.");
+        return false;
+      }
+      EditorInterface.Singleton.GetResourceFilesystem().UpdateFile(path);
       return true;
     }
 

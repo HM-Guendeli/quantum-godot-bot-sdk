@@ -14,6 +14,13 @@ namespace Quantum.BotSDK.Editor {
       return copy;
     }
 
+    /// <summary>A new item of the same type with copies of its serialized fields.</summary>
+    public static object CopyItem(object source) {
+      var copy = Activator.CreateInstance(source.GetType());
+      CopyFields(source, copy);
+      return copy;
+    }
+
     static void CopyFields(object source, object target) {
       foreach (var field in SerializedFields.Of(source.GetType())) {
         if (field.DeclaringType != typeof(AssetObject)) {

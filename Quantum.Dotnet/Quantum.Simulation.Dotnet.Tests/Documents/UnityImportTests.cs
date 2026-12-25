@@ -69,7 +69,7 @@ namespace Quantum.Tests {
       var first = (TransitionNode)document.FindNode("t1");
       Assert.That((first.From, first.To, first.Event, first.Priority, first.Graph, first.Muted), Is.EqualTo(("a", "set", "go", 2, "", false)));
       Assert.That(document.FindNode("t2").Muted);
-      Assert.That((document.Notes.Single().Graph, document.Notes.Single().X, document.Notes.Single().Y), Is.EqualTo(("a", 7, 8)));
+      Assert.That((document.Notes.Single().Graph, document.Notes.Single().X, document.Notes.Single().Y), Is.EqualTo(("a", 13, 15)));
 
       var result = BotCompiler.Compile(document, "doc");
       Assert.That(result.Messages, Is.Empty);
