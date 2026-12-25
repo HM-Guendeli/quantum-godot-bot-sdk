@@ -32,9 +32,18 @@ namespace Quantum
         public AssetRef<EntityPrototype>[] Bots;
     }
 
+    /// <summary>The settings of the Spellcaster sample.</summary>
+    [Serializable]
+    public struct SpellcasterSampleRuntimeConfig
+    {
+        /// <summary>The blackboard of the spellcaster's utility agent.</summary>
+        public AssetRef<AIBlackboard> UTBlackboard;
+    }
+
     public partial class RuntimeConfig
     {
         public CollectorsSampleRuntimeConfig CollectorsSampleConfig = new() { Bots = Array.Empty<AssetRef<EntityPrototype>>() };
+        public SpellcasterSampleRuntimeConfig SpellcasterSampleConfig;
 
         partial void SerializeUserData(BitStream stream)
         {
@@ -51,6 +60,8 @@ namespace Quantum
             {
                 stream.Serialize(ref CollectorsSampleConfig.Bots[i].Id.Value);
             }
+
+            stream.Serialize(ref SpellcasterSampleConfig.UTBlackboard);
         }
     }
 }
