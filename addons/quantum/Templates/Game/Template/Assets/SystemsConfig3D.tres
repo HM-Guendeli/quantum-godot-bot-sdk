@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.SystemsConfig"
+Guid = 2669323403606262051
+Entries/count = 6
+Entries/0/SystemType/AssemblyQualifiedName = "Quantum.Core.CullingSystem3D, Quantum.Simulation"
+Entries/0/SystemName = ""
+Entries/0/StartDisabled = false
+Entries/0/Children/count = 0
+Entries/1/SystemType/AssemblyQualifiedName = "Quantum.Core.PhysicsSystem3D, Quantum.Simulation"
+Entries/1/SystemName = ""
+Entries/1/StartDisabled = false
+Entries/1/Children/count = 0
+Entries/2/SystemType/AssemblyQualifiedName = "Quantum.Core.EntityPrototypeSystem, Quantum.Simulation"
+Entries/2/SystemName = ""
+Entries/2/StartDisabled = false
+Entries/2/Children/count = 0
+Entries/3/SystemType/AssemblyQualifiedName = "Quantum.PlayerSystem3D, Quantum.Simulation"
+Entries/3/SystemName = ""
+Entries/3/StartDisabled = false
+Entries/3/Children/count = 0
+Entries/4/SystemType/AssemblyQualifiedName = "Quantum.TeleportSystem3D, Quantum.Simulation"
+Entries/4/SystemName = ""
+Entries/4/StartDisabled = false
+Entries/4/Children/count = 0
+Entries/5/SystemType/AssemblyQualifiedName = "Quantum.CoinSystem3D, Quantum.Simulation"
+Entries/5/SystemName = ""
+Entries/5/StartDisabled = false
+Entries/5/Children/count = 0

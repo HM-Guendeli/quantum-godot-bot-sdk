@@ -1,0 +1,19 @@
+<Project>
+
+  <!-- Quantum Godot: paths and the configuration mapping, in one place. Imported by Quantum.Godot.targets (game
+       project) and Quantum.Simulation.targets (gameplay project). Godot's configurations are Debug, ExportDebug and
+       ExportRelease; the release ships the engine as Debug and Release only (DEC-029). -->
+  <PropertyGroup>
+    <QuantumAddonDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..'))</QuantumAddonDir>
+    <QuantumSdkDir>$(QuantumAddonDir)Sdk/</QuantumSdkDir>
+    <QuantumLibConfiguration Condition="$(Configuration.Contains('Release'))">Release</QuantumLibConfiguration>
+    <QuantumLibConfiguration Condition="'$(QuantumLibConfiguration)' == ''">Debug</QuantumLibConfiguration>
+    <QuantumLibDir>$(QuantumSdkDir)Lib/$(QuantumLibConfiguration)/</QuantumLibDir>
+    <!-- The pinned non-Unity Photon Realtime client library 5.1.5 (DEC-043), in the same configuration as the engine. -->
+    <QuantumPhotonClientDir>$(QuantumAddonDir)PhotonClient/$(QuantumLibConfiguration)/</QuantumPhotonClientDir>
+    <!-- Restore never reaches a feed (DEC-064): the only packages come from the cache seeded from the Godot download.
+         NuGet's audit would download vulnerability data from every configured feed on each restore. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+</Project>

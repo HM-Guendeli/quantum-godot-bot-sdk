@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Stats/QuantumStats.cs" id="1_stats"]
+
+[node name="QuantumStats" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_stats")
+
+[node name="Panel" type="PanelContainer" parent="."]
+modulate = Color(1, 1, 1, 0.85)
+offset_left = 8.0
+offset_top = 8.0
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Header" type="HBoxContainer" parent="Panel/Box"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Toggle" type="Button" parent="Panel/Box/Header"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+text = "-"
+
+[node name="Line" type="Label" parent="Panel/Box/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Quantum"
+
+[node name="Values" type="HBoxContainer" parent="Panel/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Names" type="Label" parent="Panel/Box/Values"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Numbers" type="Label" parent="Panel/Box/Values"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12

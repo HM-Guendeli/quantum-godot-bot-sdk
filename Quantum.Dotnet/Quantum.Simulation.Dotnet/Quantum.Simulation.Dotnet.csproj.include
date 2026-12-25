@@ -1,0 +1,17 @@
+<Project>
+
+  <!-- The game's file list of the gameplay project (the role of Unity's exported .csproj.include). Owned by the game:
+       the SDK update never rewrites it. -->
+  <PropertyGroup>
+    <QuantumUserDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../QuantumUser'))</QuantumUserDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(QuantumUserDir)Simulation/**/*.cs" LinkBase="QuantumUser/Simulation" />
+    <None Include="$(QuantumUserDir)Simulation/**/*.qtn" LinkBase="QuantumUser/Simulation" />
+  </ItemGroup>
+
+  <!-- The addon's invariant sources: the release's simulation source and our Godot-free code. -->
+  <Import Project="$(MSBuildThisFileDirectory)../../addons/quantum/Build/Quantum.Simulation.targets" />
+
+</Project>

@@ -1,0 +1,32 @@
+// The template game (Template/README.md): each player moves a character inside the walls of the level; two linked
+// teleport pads placed in the level send a character from one to the other; coins appear at random places and vanish
+// when a character reaches them or their time is up. The 2D and the 3D variant share this state.
+
+input {
+  // The direction to move in, length up to 1: in 2D (x, y), in 3D (x, z) on the ground.
+  FPVector2 Move;
+}
+
+// A player's character, moved by the player's input.
+component PlayerCharacter {
+  player_ref Player;
+  // The pad the character was teleported to: that pad does not send it back until the character has left it.
+  entity_ref ArrivedAt;
+}
+
+// A teleport pad, placed in the level as a map entity: a character within Radius of its position is teleported to
+// Target, another pad of the level.
+component TeleportPad {
+  entity_ref Target;
+  FP Radius;
+}
+
+// A coin, destroyed when a character reaches it or when TimeLeft runs out. Created from the coin entity prototype.
+component Coin {
+  FP TimeLeft;
+}
+
+global {
+  // Seconds until the next coin appears.
+  FP CoinTimer;
+}

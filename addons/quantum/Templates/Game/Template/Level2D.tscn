@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumMap.cs" id="1_map"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2_prototype"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3_set"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/QuantumEntityView.cs" id="4_view"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/QuantumSessionStarter.cs" id="5_starter"]
+[ext_resource type="Script" path="res://Template/TemplateInput.cs" id="6_input"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/EntityViewManager.cs" id="7_views"]
+[ext_resource type="Resource" path="res://QuantumUser/Resources/QuantumServerSettings.tres" id="8_server"]
+[ext_resource type="PackedScene" path="res://addons/quantum/Runtime/Stats/QuantumStats.tscn" id="9_stats"]
+[ext_resource type="Resource" path="res://QuantumUser/Resources/SessionConfig.tres" id="10_session"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_long"]
+size = Vector2(1200, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_side"]
+size = Vector2(50, 800)
+
+[sub_resource type="Resource" id="Resource_padA"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.TeleportPadPrototype"
+Components/0/Target = NodePath("../../PadB")
+Components/0/Radius = 32768
+
+[sub_resource type="Resource" id="Resource_padB"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.TeleportPadPrototype"
+Components/0/Target = NodePath("../../PadA")
+Components/0/Radius = 32768
+
+[node name="Level2D" type="Node2D"]
+
+[node name="Arena" type="ColorRect" parent="."]
+offset_left = -550.0
+offset_top = -350.0
+offset_right = 550.0
+offset_bottom = 350.0
+color = Color(0.12, 0.14, 0.18, 1)
+
+[node name="Map" type="Node" parent="."]
+script = ExtResource("1_map")
+MapGuid = 3314277721019136967
+MeshDataGuid = 58617014109206314
+
+[node name="TopWall" type="StaticBody2D" parent="."]
+position = Vector2(0, -375)
+
+[node name="Shape" type="CollisionShape2D" parent="TopWall"]
+shape = SubResource("RectangleShape2D_long")
+
+[node name="Body" type="Polygon2D" parent="TopWall"]
+color = Color(0.45, 0.5, 0.58, 1)
+polygon = PackedVector2Array(-600, -25, 600, -25, 600, 25, -600, 25)
+
+[node name="BottomWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 375)
+
+[node name="Shape" type="CollisionShape2D" parent="BottomWall"]
+shape = SubResource("RectangleShape2D_long")
+
+[node name="Body" type="Polygon2D" parent="BottomWall"]
+color = Color(0.45, 0.5, 0.58, 1)
+polygon = PackedVector2Array(-600, -25, 600, -25, 600, 25, -600, 25)
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-575, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("RectangleShape2D_side")
+
+[node name="Body" type="Polygon2D" parent="LeftWall"]
+color = Color(0.45, 0.5, 0.58, 1)
+polygon = PackedVector2Array(-25, -400, 25, -400, 25, 400, -25, 400)
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+
+[node name="Shape" type="CollisionPolygon2D" parent="RightWall"]
+polygon = PackedVector2Array(550, -400, 600, -400, 600, 400, 550, 400, 500, 0)
+
+[node name="Body" type="Polygon2D" parent="RightWall"]
+color = Color(0.45, 0.5, 0.58, 1)
+polygon = PackedVector2Array(550, -400, 600, -400, 600, 400, 550, 400, 500, 0)
+
+[node name="PadA" type="Node2D" parent="."]
+position = Vector2(-400, 250)
+
+[node name="Body" type="Polygon2D" parent="PadA"]
+color = Color(0.2, 0.75, 0.85, 1)
+polygon = PackedVector2Array(50, 0, 35.36, 35.36, 0, 50, -35.36, 35.36, -50, 0, -35.36, -35.36, 0, -50, 35.36, -35.36)
+
+[node name="Prototype" type="Node" parent="PadA"]
+script = ExtResource("2_prototype")
+Components = SubResource("Resource_padA")
+
+[node name="View" type="Node" parent="PadA"]
+script = ExtResource("4_view")
+ViewGuid = 1785248741128207829
+
+[node name="PadB" type="Node2D" parent="."]
+position = Vector2(400, 250)
+
+[node name="Body" type="Polygon2D" parent="PadB"]
+color = Color(0.2, 0.75, 0.85, 1)
+polygon = PackedVector2Array(50, 0, 35.36, 35.36, 0, 50, -35.36, 35.36, -50, 0, -35.36, -35.36, 0, -50, 35.36, -35.36)
+
+[node name="Prototype" type="Node" parent="PadB"]
+script = ExtResource("2_prototype")
+Components = SubResource("Resource_padB")
+
+[node name="View" type="Node" parent="PadB"]
+script = ExtResource("4_view")
+ViewGuid = 3210730233613701336
+
+[node name="SessionStarter" type="Node" parent="." node_paths=PackedStringArray("Map")]
+script = ExtResource("5_starter")
+Map = NodePath("../Map")
+ServerSettings = ExtResource("8_server")
+SessionConfig = ExtResource("10_session")
+RuntimeConfig/SimulationConfig = 4057720762539442923
+RuntimeConfig/SystemsConfig = 848674757021059540
+RuntimeConfig/TemplateConfig = 2903254702215196350
+Players/count = 2
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("6_input")
+
+[node name="Views" type="Node" parent="."]
+script = ExtResource("7_views")
+
+[node name="Camera" type="Camera2D" parent="."]
+zoom = Vector2(0.8, 0.8)
+
+[node name="Stats" parent="." instance=ExtResource("9_stats")]

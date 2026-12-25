@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumMap.cs" id="1_map"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2_prototype"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3_set"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/QuantumEntityView.cs" id="4_view"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/QuantumSessionStarter.cs" id="5_starter"]
+[ext_resource type="Script" path="res://Template/TemplateInput.cs" id="6_input"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/EntityViewManager.cs" id="7_views"]
+[ext_resource type="Resource" path="res://QuantumUser/Resources/QuantumServerSettings.tres" id="8_server"]
+[ext_resource type="PackedScene" path="res://addons/quantum/Runtime/Stats/QuantumStats.tscn" id="9_stats"]
+[ext_resource type="Resource" path="res://QuantumUser/Resources/SessionConfig.tres" id="10_session"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.25, 0.3, 0.35, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector2(18, 12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.45, 0.5, 0.58, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_long"]
+size = Vector3(18, 1, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_long"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(18, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.5, 1, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(0.5, 1, 12)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_side"]
+data = PackedVector3Array(-0.25, -0.5, -6, -0.25, 0.5, -6, -0.25, 0.5, 6, -0.25, -0.5, -6, -0.25, 0.5, 6, -0.25, -0.5, 6, 0.25, -0.5, -6, 0.25, 0.5, 6, 0.25, 0.5, -6, 0.25, -0.5, -6, 0.25, -0.5, 6, 0.25, 0.5, 6, -0.25, -0.5, -6, 0.25, -0.5, 6, 0.25, -0.5, -6, -0.25, -0.5, -6, -0.25, -0.5, 6, 0.25, -0.5, 6, -0.25, 0.5, -6, 0.25, 0.5, -6, 0.25, 0.5, 6, -0.25, 0.5, -6, 0.25, 0.5, 6, -0.25, 0.5, 6, -0.25, -0.5, -6, 0.25, -0.5, -6, 0.25, 0.5, -6, -0.25, -0.5, -6, 0.25, 0.5, -6, -0.25, 0.5, -6, -0.25, -0.5, 6, 0.25, 0.5, 6, 0.25, -0.5, 6, -0.25, -0.5, 6, -0.25, 0.5, 6, 0.25, 0.5, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pad"]
+albedo_color = Color(0.2, 0.75, 0.85, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pad"]
+material = SubResource("StandardMaterial3D_pad")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.05
+
+[sub_resource type="Resource" id="Resource_padA"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.TeleportPadPrototype"
+Components/0/Target = NodePath("../../PadB")
+Components/0/Radius = 32768
+
+[sub_resource type="Resource" id="Resource_padB"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.TeleportPadPrototype"
+Components/0/Target = NodePath("../../PadA")
+Components/0/Radius = 32768
+
+[node name="Level3D" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.573576, 0.819152, 0, -0.819152, 0.573576, 0, 11, 8)
+
+[node name="Map" type="Node" parent="."]
+script = ExtResource("1_map")
+MapGuid = 3301660690965924586
+MeshDataGuid = 4535660480499391916
+
+[node name="FarWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -5.75)
+
+[node name="Shape" type="CollisionShape3D" parent="FarWall"]
+shape = SubResource("BoxShape3D_long")
+
+[node name="Body" type="MeshInstance3D" parent="FarWall"]
+mesh = SubResource("BoxMesh_long")
+
+[node name="NearWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 5.75)
+
+[node name="Shape" type="CollisionShape3D" parent="NearWall"]
+shape = SubResource("BoxShape3D_long")
+
+[node name="Body" type="MeshInstance3D" parent="NearWall"]
+mesh = SubResource("BoxMesh_long")
+
+[node name="LeftWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="LeftWall"]
+shape = SubResource("BoxShape3D_side")
+
+[node name="Body" type="MeshInstance3D" parent="LeftWall"]
+mesh = SubResource("BoxMesh_side")
+
+[node name="RightWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RightWall"]
+shape = SubResource("ConcavePolygonShape3D_side")
+
+[node name="Body" type="MeshInstance3D" parent="RightWall"]
+mesh = SubResource("BoxMesh_side")
+
+[node name="PadA" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 3.5)
+
+[node name="Body" type="MeshInstance3D" parent="PadA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("CylinderMesh_pad")
+
+[node name="Prototype" type="Node" parent="PadA"]
+script = ExtResource("2_prototype")
+Components = SubResource("Resource_padA")
+
+[node name="View" type="Node" parent="PadA"]
+script = ExtResource("4_view")
+ViewGuid = 1643484422354271074
+
+[node name="PadB" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 3.5)
+
+[node name="Body" type="MeshInstance3D" parent="PadB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("CylinderMesh_pad")
+
+[node name="Prototype" type="Node" parent="PadB"]
+script = ExtResource("2_prototype")
+Components = SubResource("Resource_padB")
+
+[node name="View" type="Node" parent="PadB"]
+script = ExtResource("4_view")
+ViewGuid = 1644887703657853851
+
+[node name="SessionStarter" type="Node" parent="." node_paths=PackedStringArray("Map")]
+script = ExtResource("5_starter")
+Map = NodePath("../Map")
+ServerSettings = ExtResource("8_server")
+SessionConfig = ExtResource("10_session")
+RuntimeConfig/SimulationConfig = 4057720762539442923
+RuntimeConfig/SystemsConfig = 2669323403606262051
+RuntimeConfig/TemplateConfig = 3253228822556043499
+Players/count = 2
+
+[node name="Input" type="Node" parent="." node_paths=PackedStringArray("Camera")]
+script = ExtResource("6_input")
+Camera = NodePath("../Camera")
+
+[node name="Views" type="Node" parent="."]
+script = ExtResource("7_views")
+
+[node name="Stats" parent="." instance=ExtResource("9_stats")]

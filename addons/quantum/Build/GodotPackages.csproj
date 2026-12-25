@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Quantum Godot: seeds the NuGet package cache once from the Godot editor download, offline (DEC-064). Godot 4.1+
+       no longer registers its bundled packages, so a game restores Godot.NET.Sdk from the cache this fills. Restore
+       only, never built; the command (with the source option pointing at the editor's GodotSharp/Tools/nupkgs folder)
+       is in addons/quantum/README.md. The version is the Godot editor's own (Godot.NET.Sdk/x.y.z in the game
+       .csproj). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <GodotPackagesVersion>4.7.2</GodotPackagesVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="Godot.NET.Sdk" Version="[$(GodotPackagesVersion)]" />
+    <PackageDownload Include="GodotSharp" Version="[$(GodotPackagesVersion)]" />
+    <PackageDownload Include="GodotSharpEditor" Version="[$(GodotPackagesVersion)]" />
+    <PackageDownload Include="Godot.SourceGenerators" Version="[$(GodotPackagesVersion)]" />
+  </ItemGroup>
+
+</Project>

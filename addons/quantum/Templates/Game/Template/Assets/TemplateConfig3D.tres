@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_asset"]
+
+[resource]
+script = ExtResource("1_asset")
+AssetType = "Quantum.TemplateConfig"
+Guid = 3253228822556043499
+CharacterView = 1868066666155624314
+CoinPrototype = 2480807449691765584
+CharacterSpeed = 262144
+ArenaExtents/X = 524288
+ArenaExtents/Y = 327680
+CoinInterval = 65536
+PickupRadius = 32768

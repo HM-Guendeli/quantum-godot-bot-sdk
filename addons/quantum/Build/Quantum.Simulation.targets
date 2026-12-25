@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Quantum Godot: adds the invariant sources to the gameplay assembly. Imported by the game's
+       Quantum.Simulation.Dotnet.csproj.include. -->
+  <Import Project="$(MSBuildThisFileDirectory)Quantum.props" />
+
+  <ItemGroup>
+    <!-- The release's merged simulation source, SimulationConfig.cs and SystemsConfig.cs, compiled as shipped. -->
+    <Compile Include="$(QuantumSdkDir)Simulation/*.cs" LinkBase="Photon/Quantum/Simulation" />
+    <!-- Our Godot-free code (DEC-023, DEC-058). -->
+    <Compile Include="$(QuantumAddonDir)Simulation/**/*.cs" LinkBase="Quantum.Godot/Simulation" />
+  </ItemGroup>
+
+</Project>

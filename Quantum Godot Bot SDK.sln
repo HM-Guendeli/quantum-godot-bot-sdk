@@ -1,6 +1,10 @@
-﻿Microsoft Visual Studio Solution File, Format Version 12.00
+Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 2012
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quantum Godot Bot SDK", "Quantum Godot Bot SDK.csproj", "{2E1C24F9-A7D8-4ABE-BA21-329F76908800}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quantum.Dotnet\Quantum.Simulation.Dotnet\Quantum.Simulation.Dotnet", "Quantum.Dotnet\Quantum.Simulation.Dotnet\Quantum.Simulation.Dotnet.csproj", "{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quantum.Dotnet\Quantum.Simulation.Dotnet.Tests\Quantum.Simulation.Dotnet.Tests", "Quantum.Dotnet\Quantum.Simulation.Dotnet.Tests\Quantum.Simulation.Dotnet.Tests.csproj", "{B3B83C24-0839-427A-8D75-719D39E8BAE0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,5 +19,17 @@ Global
 		{2E1C24F9-A7D8-4ABE-BA21-329F76908800}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
 		{2E1C24F9-A7D8-4ABE-BA21-329F76908800}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
 		{2E1C24F9-A7D8-4ABE-BA21-329F76908800}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+		{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
+		{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{AE9D88C9-5235-4E6D-8D19-DA7E4D2E8B48}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+		{B3B83C24-0839-427A-8D75-719D39E8BAE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3B83C24-0839-427A-8D75-719D39E8BAE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3B83C24-0839-427A-8D75-719D39E8BAE0}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3B83C24-0839-427A-8D75-719D39E8BAE0}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
+		{B3B83C24-0839-427A-8D75-719D39E8BAE0}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{B3B83C24-0839-427A-8D75-719D39E8BAE0}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

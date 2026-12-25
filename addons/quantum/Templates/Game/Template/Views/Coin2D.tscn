@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Views/QuantumEntityView.cs" id="1_view"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumEntityPrototype.cs" id="2_prototype"]
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Authoring/QuantumComponentList.cs" id="3_set"]
+
+[sub_resource type="Resource" id="Resource_coin"]
+script = ExtResource("3_set")
+Components/count = 1
+Components/0/__type = "Quantum.Prototypes.CoinPrototype"
+Components/0/TimeLeft = 327680
+
+[node name="Coin2D" type="Node2D"]
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(1, 0.85, 0.2, 1)
+polygon = PackedVector2Array(0, -12, 12, 0, 0, 12, -12, 0)
+
+[node name="View" type="Node" parent="."]
+script = ExtResource("1_view")
+ViewGuid = 867641985002496727
+
+[node name="Prototype" type="Node" parent="."]
+script = ExtResource("2_prototype")
+Components = SubResource("Resource_coin")
+PrototypeGuid = 4009550442972573023

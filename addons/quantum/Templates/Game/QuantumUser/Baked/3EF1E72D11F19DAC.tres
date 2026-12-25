@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=4 uid="uid://bg3ax7gfdy4cm"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_dly4x"]
+
+[resource]
+script = ExtResource("1_dly4x")
+AssetType = "Quantum.BinaryData"
+Guid = 4535660480499391916
+Data = PackedByteArray("DAAAAAEAAAADAAAACAAAAAwAAAAAgAgAAAAAAAAA+v8AgAgAAAABAAAA+v8AgAgAAAABAAAABgAAgAgAAAAAAAAABgAAAAkAAAAAAAAA+v8AAAkAAAABAAAABgAAAAkAAAABAAAA+v8AAAkAAAAAAAAABgABAAAAAgAAAAAAAAACAAAAAwAAAAAAAAAFAAAABgAAAAQAAAAHAAAABQAAAAQAAAAHAAAABAAAAAAAAAADAAAABwAAAAAAAAAGAAAABQAAAAEAAAAFAAAAAgAAAAEAAAAEAAAABgAAAAAAAAAGAAAAAQAAAAAAAAAFAAAABwAAAAMAAAACAAAABQAAAAMAAAA=")
+IsCompressed = false

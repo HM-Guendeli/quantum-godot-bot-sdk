@@ -1,0 +1,8 @@
+# Quantum Godot: the pinned Quantum release files under Sdk/ are compiled as shipped and never edited (DEC-005).
+# Their two known warnings are silenced for these files only; the same warnings in game code still report.
+
+[*.cs]
+# XML doc cref that does not resolve, QuantumSimulationCore.cs (reported upstream).
+dotnet_diagnostic.CS1574.severity = none
+# Field never assigned, Realtime.Common.cs (reported upstream).
+dotnet_diagnostic.CS0649.severity = none

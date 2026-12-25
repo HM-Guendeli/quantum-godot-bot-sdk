@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="QuantumSessionConfig" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/QuantumSessionConfig.cs" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+Config/PlayerCount = 2
+Config/UpdateFPS = 60

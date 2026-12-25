@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Template/Views/CharacterView2D.cs" id="1_view"]
+
+[node name="Character2D" type="Node2D"]
+
+[node name="Body" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -24.0
+text = "P1"
+horizontal_alignment = 1
+
+[node name="View" type="Node" parent="." node_paths=PackedStringArray("Label")]
+script = ExtResource("1_view")
+Label = NodePath("../Label")
+ViewGuid = 1231490134704331863

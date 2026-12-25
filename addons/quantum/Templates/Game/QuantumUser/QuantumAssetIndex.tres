@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3 uid="uid://cxe6x1myfbllq"]
+
+[ext_resource type="Script" uid="uid://cqub1ots0h6j" path="res://addons/quantum/Runtime/Assets/QuantumAssetIndex.cs" id="1_7tudf"]
+
+[resource]
+script = ExtResource("1_7tudf")
+AssetGuids = PackedInt64Array(2480807449691765584, 3301660690965924586, 3314277721019136967, 4009550442972573023, 4535660480499391916, 3816847325906823531, 4103263133924140177, 4057720762539442923, 848674757021059540, 2669323403606262051, 2903254702215196350, 3253228822556043499)
+AssetPaths = PackedStringArray("Template/Views/Coin3D|EntityPrototype", "Template/Level3D|Map", "Template/Level2D|Map", "Template/Views/Coin2D|EntityPrototype", "Template/Level3D|BinaryData", "QuantumUser/Resources/CharacterController2DConfig", "QuantumUser/Resources/CharacterController3DConfig", "QuantumUser/Resources/SimulationConfig", "Template/Assets/SystemsConfig2D", "Template/Assets/SystemsConfig3D", "Template/Assets/TemplateConfig2D", "Template/Assets/TemplateConfig3D")
+AssetFiles = PackedStringArray("res://QuantumUser/Baked/226D993B4B053B50.tres", "res://QuantumUser/Baked/2DD1DAE7CDE50AEA.tres", "res://QuantumUser/Baked/2DFEAE0708563BC7.tres", "res://QuantumUser/Baked/37A4C8E26663ED5F.tres", "res://QuantumUser/Baked/3EF1E72D11F19DAC.tres", "res://QuantumUser/Resources/CharacterController2DConfig.tres", "res://QuantumUser/Resources/CharacterController3DConfig.tres", "res://QuantumUser/Resources/SimulationConfig.tres", "res://Template/Assets/SystemsConfig2D.tres", "res://Template/Assets/SystemsConfig3D.tres", "res://Template/Assets/TemplateConfig2D.tres", "res://Template/Assets/TemplateConfig3D.tres")
+AssetTypes = PackedStringArray("Quantum.EntityPrototype", "Quantum.Map", "Quantum.Map", "Quantum.EntityPrototype", "Quantum.BinaryData", "Quantum.CharacterController2DConfig", "Quantum.CharacterController3DConfig", "Quantum.SimulationConfig", "Quantum.SystemsConfig", "Quantum.SystemsConfig", "Quantum.TemplateConfig", "Quantum.TemplateConfig")
+ViewGuids = PackedInt64Array(1231490134704331863, 1868066666155624314, 867641985002496727, 4418646425205641910)
+ViewScenes = PackedStringArray("res://Template/Views/Character2D.tscn", "res://Template/Views/Character3D.tscn", "res://Template/Views/Coin2D.tscn", "res://Template/Views/Coin3D.tscn")
+ViewRoots = PackedStringArray("View", "View", "View", "View")
+ViewBindBehaviours = PackedInt32Array(0, 0, 0, 0)
+ViewNestedCounts = PackedInt32Array(0, 0, 0, 0)
+MapGuids = PackedInt64Array(3301660690965924586, 3314277721019136967)
+MapEntityViewCounts = PackedInt32Array(2, 2)
+MapEntityViews = PackedStringArray("../PadA/View", "../PadB/View", "../PadA/View", "../PadB/View")
+ScenePaths = PackedStringArray("res://Template/Level2D.tscn", "res://Template/Level3D.tscn", "res://Template/Views/Character2D.tscn", "res://Template/Views/Character3D.tscn", "res://Template/Views/Coin2D.tscn", "res://Template/Views/Coin3D.tscn")
+ScenePixelsPerUnit = PackedInt64Array(6553600, 6553600, 6553600, 6553600, 6553600, 6553600)
+SceneOutputCounts = PackedInt32Array(1, 2, 0, 0, 1, 1)
+SceneOutputs = PackedInt64Array(3314277721019136967, 3301660690965924586, 4535660480499391916, 4009550442972573023, 2480807449691765584)

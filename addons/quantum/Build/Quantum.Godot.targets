@@ -1,0 +1,121 @@
+<Project>
+
+  <!-- Quantum Godot: wires the game assembly to Quantum. The game .csproj imports this file with one line:
+       <Import Project="addons/quantum/Build/Quantum.Godot.targets" /> -->
+  <Import Project="$(MSBuildThisFileDirectory)Quantum.props" />
+
+  <PropertyGroup>
+    <QuantumSimulationProject Condition="'$(QuantumSimulationProject)' == ''">$(MSBuildProjectDirectory)/Quantum.Dotnet/Quantum.Simulation.Dotnet/Quantum.Simulation.Dotnet.csproj</QuantumSimulationProject>
+    <!-- Valid setup: the gameplay project exists and the game targets a framework that can reference net10.0
+         (Quantum.Engine) on every Godot platform, Android included (net10.0 meets Godot's net9.0 Android minimum).
+         QuantumCheckSetup reports anything else with the fix. -->
+    <_QuantumSimulationProjectExists Condition="Exists('$(QuantumSimulationProject)')">true</_QuantumSimulationProjectExists>
+    <_QuantumTargetFrameworkSupported Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">true</_QuantumTargetFrameworkSupported>
+    <!-- Godot.NET.Sdk compiles every .cs under the game folder; gameplay code, the gameplay projects and the addon's
+         Godot-free folders are compiled by the gameplay project or not at all. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);QuantumUser/**;Quantum.Dotnet/**;$(QuantumAddonDir)Simulation/**;$(QuantumAddonDir)Sdk/**;$(QuantumAddonDir)Templates/**</DefaultItemExcludes>
+    <!-- Quantum's view code reads components through pointers (frame.Unsafe.GetPointer<T>), as Unity's view assembly
+         allows (DEC-088). The .NET SDK has already defaulted it to false here, so it is set unconditionally and a value
+         the game sets before the import is overwritten; a game that wants it off sets it to false after the import.
+         The addon itself has no unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_QuantumSimulationProjectExists)' == 'true' and '$(_QuantumTargetFrameworkSupported)' == 'true'">
+    <ProjectReference Include="$(QuantumSimulationProject)" />
+  </ItemGroup>
+
+  <!-- Plain references of the gameplay project do not flow to referencing projects (DEC-029). -->
+  <ItemGroup>
+    <Reference Include="Quantum.Engine" HintPath="$(QuantumLibDir)Quantum.Engine.dll" />
+    <Reference Include="Quantum.Log" HintPath="$(QuantumLibDir)Quantum.Log.dll" />
+    <Reference Include="PhotonClient" HintPath="$(QuantumPhotonClientDir)PhotonClient.dll" />
+  </ItemGroup>
+
+  <!-- Photon Realtime: the release's sources, compiled as shipped into the game assembly with no Realtime defines
+       (DEC-042, DEC-043). Sdk/ is excluded from the default items above, so they are added here; Sdk/.editorconfig
+       applies to them by path. -->
+  <ItemGroup>
+    <Compile Include="$(QuantumSdkDir)Runtime/Realtime/Code/*.cs" />
+  </ItemGroup>
+
+  <!-- Editor code (#if TOOLS, which Godot.NET.Sdk defines in Debug only) runs the release's .qtn generator with the
+       FSharp.Core and System.CodeDom it ships with, as plain references (DEC-030). -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <Reference Include="Quantum.CodeGen.Qtn" HintPath="$(QuantumSdkDir)Editor/Assemblies/Quantum.CodeGen.Qtn.dll" />
+    <Reference Include="FSharp.Core" HintPath="$(QuantumSdkDir)Editor/Assemblies/FSharp.Core.dll" />
+    <Reference Include="System.CodeDom" HintPath="$(QuantumSdkDir)Editor/Assemblies/System.CodeDom.dll" />
+  </ItemGroup>
+
+  <!-- Adds C# projects to a Visual Studio solution that does not list them yet, with the game's configurations mapped to
+       the two the Quantum projects have: Debug and ExportDebug to Debug, ExportRelease to Release (Quantum.props picks
+       the same engine build for both names). Compiled only when the first install runs it. -->
+  <UsingTask TaskName="QuantumAddToSolution" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Solution ParameterType="System.String" Required="true" />
+      <Projects ParameterType="System.String[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var text = File.ReadAllText(Solution);
+        var newLine = text.Contains("\r\n") ? "\r\n" : "\n";
+        var entries = new StringBuilder();
+        var configurations = new StringBuilder();
+        foreach (var project in Projects) {
+          var path = project.Replace('/', '\\');
+          if (text.IndexOf("\"" + path + "\"", StringComparison.OrdinalIgnoreCase) >= 0) {
+            continue;
+          }
+          var guid = Guid.NewGuid().ToString("B").ToUpperInvariant();
+          entries.Append("Project(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"" + Path.GetFileNameWithoutExtension(path) + "\", \"" + path + "\", \"" + guid + "\"" + newLine + "EndProject" + newLine);
+          foreach (var map in new[] { "Debug=Debug", "ExportDebug=Debug", "ExportRelease=Release" }) {
+            var parts = map.Split('=');
+            configurations.Append("\t\t" + guid + "." + parts[0] + "|Any CPU.ActiveCfg = " + parts[1] + "|Any CPU" + newLine);
+            configurations.Append("\t\t" + guid + "." + parts[0] + "|Any CPU.Build.0 = " + parts[1] + "|Any CPU" + newLine);
+          }
+        }
+        var global = text.IndexOf(newLine + "Global" + newLine, StringComparison.Ordinal);
+        var section = text.IndexOf("GlobalSection(ProjectConfigurationPlatforms)", StringComparison.Ordinal);
+        var sectionEnd = section < 0 ? -1 : text.IndexOf("\tEndGlobalSection", section, StringComparison.Ordinal);
+        if (global < 0 || sectionEnd < 0) {
+          Log.LogWarning("Quantum: " + Solution + " has no Global or ProjectConfigurationPlatforms section, so the first install did not list the gameplay projects in it. Fix: add " + string.Join(" and ", Projects) + " to it in your IDE.");
+          return true;
+        }
+        if (entries.Length > 0) {
+          File.WriteAllText(Solution, text.Substring(0, global + newLine.Length) + entries + text.Substring(global + newLine.Length, sectionEnd - global - newLine.Length) + configurations + text.Substring(sectionEnd));
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="QuantumCheckSetup" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(_QuantumTargetFrameworkSupported)' != 'true' and '$(GodotTargetPlatform)' != 'android'"
+           Text="Quantum: the game project targets '$(TargetFramework)', but Quantum.Engine needs net10.0. Fix: set &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt; in $(MSBuildProjectFile)." />
+    <!-- Godot writes a second <TargetFramework> line, net9.0 under an Android condition, which overrides net10.0 for
+         Android builds only. The fix names both lines: an Android-only build reaches this message before the desktop
+         one, also when the first line is still Godot's net8.0. -->
+    <Error Condition="'$(_QuantumTargetFrameworkSupported)' != 'true' and '$(GodotTargetPlatform)' == 'android'"
+           Text="Quantum: the game project targets '$(TargetFramework)' on Android, but Quantum.Engine needs net10.0 on every platform. Fix: set &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt; in $(MSBuildProjectFile) and remove any &lt;TargetFramework&gt; line with an Android condition; net10.0 covers Android." />
+    <!-- First install (DEC-150): without the gameplay project, the game template's files that the game folder does not
+         have yet are copied into it, never over an existing file. The ProjectReference was decided when the project
+         was evaluated, so the build stops and the next build compiles with the copied files. -->
+    <ItemGroup Condition="'$(_QuantumSimulationProjectExists)' != 'true'">
+      <_QuantumTemplateFile Include="$(QuantumAddonDir)Templates/Game/**" />
+    </ItemGroup>
+    <Copy Condition="'$(_QuantumSimulationProjectExists)' != 'true' and !Exists('$(MSBuildProjectDirectory)/%(_QuantumTemplateFile.RecursiveDir)%(_QuantumTemplateFile.Filename)%(_QuantumTemplateFile.Extension)')"
+          SourceFiles="@(_QuantumTemplateFile)"
+          DestinationFiles="@(_QuantumTemplateFile->'$(MSBuildProjectDirectory)/%(RecursiveDir)%(Filename)%(Extension)')">
+      <Output TaskParameter="CopiedFiles" ItemName="_QuantumTemplateCopied" />
+    </Copy>
+    <!-- IDEs open the projects the game's solution lists, not the ones it references, so the first install also lists
+         the gameplay and tests projects in the .sln Godot wrote next to the game project. -->
+    <QuantumAddToSolution Condition="'@(_QuantumTemplateCopied)' != '' and Exists('$(MSBuildProjectDirectory)/$(MSBuildProjectName).sln')"
+                          Solution="$(MSBuildProjectDirectory)/$(MSBuildProjectName).sln"
+                          Projects="Quantum.Dotnet/Quantum.Simulation.Dotnet/Quantum.Simulation.Dotnet.csproj;Quantum.Dotnet/Quantum.Simulation.Dotnet.Tests/Quantum.Simulation.Dotnet.Tests.csproj" />
+    <Error Condition="'@(_QuantumTemplateCopied)' != ''"
+           Text="Quantum: first install: copied the missing files of addons/quantum/Templates/Game/ into the game folder. Build again." />
+    <Error Condition="'$(_QuantumSimulationProjectExists)' != 'true'"
+           Text="Quantum: the gameplay project '$(QuantumSimulationProject)' does not exist. Fix: set QuantumSimulationProject to the gameplay project's .csproj, or remove the setting." />
+  </Target>
+
+</Project>

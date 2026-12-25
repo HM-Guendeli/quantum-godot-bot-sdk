@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="QuantumServerSettings" format=3]
+
+[ext_resource type="Script" path="res://addons/quantum/Runtime/Online/QuantumServerSettings.cs" id="1_server"]
+
+[resource]
+script = ExtResource("1_server")

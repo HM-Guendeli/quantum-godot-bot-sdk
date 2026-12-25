@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuantumAsset" format=3 uid="uid://30exptw762wb"]
+
+[ext_resource type="Script" uid="uid://40sxkr3dm7yh" path="res://addons/quantum/Runtime/Assets/QuantumAsset.cs" id="1_n0bou"]
+
+[resource]
+script = ExtResource("1_n0bou")
+AssetType = "Quantum.EntityPrototype"
+Guid = 4009550442972573023
+Container/Components/count = 3
+Container/Components/0/__type = "Quantum.Prototypes.Transform2DPrototype"
+Container/Components/0/Position/X = 0
+Container/Components/0/Position/Y = 0
+Container/Components/0/Rotation = 0
+Container/Components/1/__type = "Quantum.Prototypes.ViewPrototype"
+Container/Components/1/Current = 867641985002496727
+Container/Components/2/__type = "Quantum.Prototypes.CoinPrototype"
+Container/Components/2/TimeLeft = 327680
+Nested/count = 0

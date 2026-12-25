@@ -1,0 +1,7 @@
+doc.photonengine.com-quantum-v3-en-us-2026-12-14
+generated: 2026-12-14T23:00:26Z
+source: https://doc.photonengine.com/quantum/v3/
+product: quantum
+version: v3
+language: en-us
+pages: 191
